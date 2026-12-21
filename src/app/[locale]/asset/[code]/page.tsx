@@ -253,6 +253,9 @@ export default function AssetPublicPage() {
     // public-safe `mechanic_public_profile` view instead (see lib/mechanicPublicProfile.ts).
     const profiles = await fetchMechanicPublicProfiles(supabase, rows.map((r) => r.mechanic_id));
     setServices(rows.map((r) => ({ ...r, mechanics: r.mechanic_id ? profiles.get(r.mechanic_id) ?? null : null })));
+    // 21/12/2026 (Facu): el servicio más reciente arranca abierto, para que
+    // el detalle se vea sin tener que tocar nada.
+    setExpandedId((prev) => prev ?? rows[0]?.id ?? null);
   }
 
   async function handleAddToWorkshop() {
