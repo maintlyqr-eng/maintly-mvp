@@ -311,7 +311,7 @@ export default function HomePage() {
   );
 
   const footerLinks = (
-    <div className="flex justify-center items-center gap-3 flex-wrap rounded-full bg-white/60 px-4" style={{marginTop:'0.9vh', marginBottom:'0.4vh', paddingTop:'2px', paddingBottom:'2px'}}>
+    <div className="flex justify-center items-center gap-x-3 gap-y-0 flex-wrap max-w-full rounded-full bg-white/60 px-4" style={{marginTop:'0.9vh', marginBottom:'0.4vh', paddingTop:'2px', paddingBottom:'2px'}}>
       <span className="tracking-[0.2em] text-zinc-400 font-semibold uppercase" style={{fontSize:'clamp(8px,0.6vw,9px)'}}>{t("footerBrand")}</span>
       <span className="text-red-400" style={{fontSize:'clamp(6px,0.5vw,7px)'}}>•</span>
       <span className="tracking-[0.2em] text-zinc-400 font-semibold uppercase" style={{fontSize:'clamp(8px,0.6vw,9px)'}}>{t("footerTagline")}</span>
@@ -339,14 +339,14 @@ export default function HomePage() {
 
       {/* ════ NAVBAR ════ */}
       <nav className="relative z-50 flex items-center justify-between pl-3 pr-4 md:pr-8 bg-transparent border-b border-white/10 shrink-0 h-16 md:h-[7.2vh]">
-        <a href="/" aria-label={t("homeAriaLabel")} className="flex items-center">
+        <a href="/" aria-label={t("homeAriaLabel")} className="flex items-center shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/maintly-logo-full.png" alt="MaintlyQR" className="h-10 md:h-[clamp(40px,7vh,84px)] w-auto object-contain" />
         </a>
 
-        <div className="hidden md:flex items-center gap-10">
+        <div className="hidden md:flex items-center gap-4 lg:gap-7 xl:gap-10">
           {navLinks.map(({ label, href }) => (
-            <a key={href} href={href} className="text-zinc-700 hover:text-zinc-900 font-medium transition-colors" style={{fontSize:'clamp(11px,0.85vw,13px)'}}>
+            <a key={href} href={href} className="text-zinc-700 hover:text-zinc-900 font-medium transition-colors whitespace-nowrap" style={{fontSize:'clamp(11px,0.85vw,13px)'}}>
               {label}
             </a>
           ))}
