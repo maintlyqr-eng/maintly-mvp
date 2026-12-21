@@ -447,35 +447,41 @@ export default function AssetPublicPage() {
         </a>
         <div className="flex items-center gap-3">
           {isDemo && (
-            <div className="flex items-center gap-1.5 text-[11px] text-blue-600 font-bold bg-blue-50 border border-blue-200 px-2 py-1 rounded-lg">
+            <div className="flex items-center gap-1.5 text-[11px] md:text-[14px] text-blue-600 font-bold bg-blue-50 border border-blue-200 px-2 md:px-4 py-1 md:py-2.5 rounded-lg md:rounded-xl">
               {t("liveExampleBadge")}
             </div>
           )}
           <a href={`/asset/${code}/report`} target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors">
+            className="flex items-center gap-1.5 md:gap-2 bg-red-600 hover:bg-red-500 text-white text-[11px] md:text-[15px] font-bold px-3 md:px-6 py-1.5 md:py-3 rounded-lg md:rounded-xl shadow-sm transition-colors">
             📄 {t("reportButton")}
           </a>
-          <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 font-medium">
-            <ShieldCheck size={13} className="text-red-500" />
+          <div className="flex items-center gap-1.5 text-[11px] md:text-[14px] text-zinc-500 font-medium">
+            <ShieldCheck size={13} className="text-red-500 md:w-4 md:h-4" />
             {t("verifiedLabel")}
           </div>
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4 py-6 space-y-4">
+      {/* 21/12/2026 (Facu): en escritorio la página usa dos columnas (ficha a la
+          izquierda, historial a la derecha) en vez de una columna angosta. En
+          celular los envoltorios son "contents" y el orden visual es el de
+          siempre gracias a las clases order-N. */}
+      <div className="max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 py-6 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:items-start">
+
+        <div className="contents lg:block lg:space-y-4 lg:sticky lg:top-28">
 
         {/* ── ASSET CARD ── */}
-        <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+        <div className="order-1 bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
           <div className="bg-gradient-to-br from-zinc-900 to-zinc-800 px-5 py-5 flex items-center gap-4">
             <div className="w-16 h-16 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 overflow-hidden">
               <Image src={assetImg} alt={assetName} width={44} height={44} className="object-contain" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold text-zinc-400 tracking-[0.15em] uppercase mb-0.5">
+              <p className="text-[11px] lg:text-[13px] font-bold text-zinc-400 tracking-[0.15em] uppercase mb-0.5">
                 {assetTypeDisplay}
               </p>
-              <h1 className="text-[20px] font-black text-white leading-tight truncate">{assetName}</h1>
-              {asset.year && <p className="text-[12px] text-zinc-400 mt-0.5">{asset.year}</p>}
+              <h1 className="text-[20px] lg:text-[28px] font-black text-white leading-tight truncate">{assetName}</h1>
+              {asset.year && <p className="text-[12px] lg:text-[15px] text-zinc-400 mt-0.5">{asset.year}</p>}
             </div>
           </div>
 
@@ -483,59 +489,85 @@ export default function AssetPublicPage() {
             {asset.vin_serial && (
               <div className="flex items-start gap-2">
                 <Hash size={13} className="text-zinc-400 mt-0.5 shrink-0" />
-                <div><p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wide">{t("vinSerialLabel")}</p>
-                  <p className="text-[12px] font-mono text-zinc-700 font-semibold">{asset.vin_serial}</p></div>
+                <div><p className="text-[10px] lg:text-[12px] text-zinc-400 font-bold uppercase tracking-wide">{t("vinSerialLabel")}</p>
+                  <p className="text-[12px] lg:text-[15px] font-mono text-zinc-700 font-semibold">{asset.vin_serial}</p></div>
               </div>
             )}
             {asset.plate && (
               <div className="flex items-start gap-2">
                 <Hash size={13} className="text-zinc-400 mt-0.5 shrink-0" />
-                <div><p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wide">{t("plateLabel")}</p>
-                  <p className="text-[12px] font-mono text-zinc-700 font-semibold">{asset.plate}</p></div>
+                <div><p className="text-[10px] lg:text-[12px] text-zinc-400 font-bold uppercase tracking-wide">{t("plateLabel")}</p>
+                  <p className="text-[12px] lg:text-[15px] font-mono text-zinc-700 font-semibold">{asset.plate}</p></div>
               </div>
             )}
             {asset.fuel_type && (
               <div className="flex items-start gap-2">
                 <Fuel size={13} className="text-zinc-400 mt-0.5 shrink-0" />
-                <div><p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wide">{t("fuelLabel")}</p>
-                  <p className="text-[12px] text-zinc-700 font-semibold">{asset.fuel_type}</p></div>
+                <div><p className="text-[10px] lg:text-[12px] text-zinc-400 font-bold uppercase tracking-wide">{t("fuelLabel")}</p>
+                  <p className="text-[12px] lg:text-[15px] text-zinc-700 font-semibold">{asset.fuel_type}</p></div>
               </div>
             )}
             {asset.location && (
               <div className="flex items-start gap-2">
                 <MapPin size={13} className="text-zinc-400 mt-0.5 shrink-0" />
-                <div><p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wide">{t("locationLabel")}</p>
-                  <p className="text-[12px] text-zinc-700 font-semibold">{asset.location}</p></div>
+                <div><p className="text-[10px] lg:text-[12px] text-zinc-400 font-bold uppercase tracking-wide">{t("locationLabel")}</p>
+                  <p className="text-[12px] lg:text-[15px] text-zinc-700 font-semibold">{asset.location}</p></div>
               </div>
             )}
           </div>
         </div>
 
         {/* ── STATS ── */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="order-2 grid grid-cols-3 gap-3">
           <div className="bg-white rounded-xl border border-zinc-200 shadow-sm p-3 text-center">
-            <p className="text-[22px] font-black text-zinc-900">{services.length}</p>
-            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wide mt-0.5">{t("statServices")}</p>
+            <p className="text-[22px] lg:text-[30px] font-black text-zinc-900">{services.length}</p>
+            <p className="text-[10px] lg:text-[12px] text-zinc-400 font-bold uppercase tracking-wide mt-0.5">{t("statServices")}</p>
           </div>
           <div className="bg-white rounded-xl border border-zinc-200 shadow-sm p-3 text-center">
-            <p className="text-[22px] font-black text-zinc-900">
+            <p className="text-[22px] lg:text-[30px] font-black text-zinc-900">
               {services.length > 0 ? new Date(services[services.length - 1].service_date + "T00:00:00").getFullYear() : "—"}
             </p>
-            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wide mt-0.5">{t("statSince")}</p>
+            <p className="text-[10px] lg:text-[12px] text-zinc-400 font-bold uppercase tracking-wide mt-0.5">{t("statSince")}</p>
           </div>
           <div className="bg-white rounded-xl border border-zinc-200 shadow-sm p-3 text-center">
-            <p className="text-[22px] font-black text-zinc-900">
+            <p className="text-[22px] lg:text-[30px] font-black text-zinc-900">
               {services[0]?.km_hours != null ? services[0].km_hours.toLocaleString() : "—"}
             </p>
-            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wide mt-0.5">{t("statLastReading")}</p>
+            <p className="text-[10px] lg:text-[12px] text-zinc-400 font-bold uppercase tracking-wide mt-0.5">{t("statLastReading")}</p>
           </div>
         </div>
 
+        {/* ── FOOTER ── */}
+        <div className="order-5 bg-white rounded-2xl border border-zinc-200 shadow-sm px-5 py-4 flex items-center gap-3">
+          <ShieldCheck size={18} className="text-red-500 shrink-0" />
+          <div>
+            <p className="text-[12px] lg:text-[14px] font-bold text-zinc-800">{t("verifiedByMaintlyTitle")}</p>
+            <p className="text-[11px] lg:text-[13px] text-zinc-500">{t("verifiedByMaintlyDesc")}</p>
+          </div>
+        </div>
+
+        <p className="order-6 text-center text-[10px] lg:text-[12px] text-zinc-400 pb-2">
+          {t("poweredByPrefix")} <span className="font-bold text-zinc-600">MaintlyQR</span> · {t("poweredByTagline")}
+        </p>
+
+        {!isDemo && (
+          <button
+            onClick={() => setShowReportModal(true)}
+            className="order-7 mx-auto flex items-center gap-1 text-[10px] lg:text-[12px] text-zinc-300 hover:text-red-500 transition-colors pb-4"
+          >
+            <Flag size={11} /> {t("reportIssueLink")}
+          </button>
+        )}
+
+        </div>
+
+        <div className="contents lg:block lg:space-y-4">
+
         {/* ── SERVICE HISTORY ── */}
-        <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+        <div className="order-3 bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
           <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
-            <h2 className="text-[15px] font-black text-zinc-900">{t("maintenanceHistoryTitle")}</h2>
-            <span className="text-[11px] font-bold text-zinc-400">{t("recordsCount", { count: services.length })}</span>
+            <h2 className="text-[15px] lg:text-[20px] font-black text-zinc-900">{t("maintenanceHistoryTitle")}</h2>
+            <span className="text-[11px] lg:text-[14px] font-bold text-zinc-400">{t("recordsCount", { count: services.length })}</span>
           </div>
 
           {services.length === 0 ? (
@@ -561,12 +593,12 @@ export default function AssetPublicPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`text-[11px] font-bold px-2 py-[2px] rounded-full ${tc.bg} ${tc.text}`}>{serviceTypeLabel(svc.service_type)}</span>
-                            {isLatest && <span className="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-[2px] rounded-full">{t("latestBadge")}</span>}
+                            <span className={`text-[11px] lg:text-[14px] font-bold px-2 lg:px-3 py-[2px] lg:py-1 rounded-full ${tc.bg} ${tc.text}`}>{serviceTypeLabel(svc.service_type)}</span>
+                            {isLatest && <span className="text-[10px] lg:text-[13px] font-bold text-red-600 bg-red-50 px-2 lg:px-3 py-[2px] lg:py-1 rounded-full">{t("latestBadge")}</span>}
                           </div>
                           <div className="flex items-center gap-3 mt-1 flex-wrap">
-                            <span className="flex items-center gap-1 text-[11px] text-zinc-500"><Calendar size={11} /> {formatDate(svc.service_date)}</span>
-                            {svc.km_hours != null && <span className="flex items-center gap-1 text-[11px] text-zinc-500"><Gauge size={11} /> {svc.km_hours.toLocaleString()} {getUnitShort(asset.asset_type)}</span>}
+                            <span className="flex items-center gap-1 text-[11px] lg:text-[14px] text-zinc-500"><Calendar size={11} /> {formatDate(svc.service_date)}</span>
+                            {svc.km_hours != null && <span className="flex items-center gap-1 text-[11px] lg:text-[14px] text-zinc-500"><Gauge size={11} /> {svc.km_hours.toLocaleString()} {getUnitShort(asset.asset_type)}</span>}
                             {svc.km_hours != null && kmRegressions.has(svc.id) && (
                               <span title={t("kmInconsistentHint")} className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-[1px] rounded-full">
                                 <AlertTriangle size={9} /> {t("kmInconsistent")}
@@ -578,7 +610,7 @@ export default function AssetPublicPage() {
                             return mech?.name ? (
                               <div className="flex items-center gap-1.5 mt-1">
                                 <UserCircle2 size={11} className="text-zinc-400 shrink-0" />
-                                <span className="text-[11px] text-zinc-400">{mech.name}</span>
+                                <span className="text-[11px] lg:text-[14px] text-zinc-500">{mech.name}</span>
                                 {mech.verified ? (
                                   <span className="flex items-center gap-1 text-[10px] font-semibold text-blue-600">
                                     <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" /> {mech.profession ? t("professionMaintler", { profession: maintlerRoleLabel(mech.profession) }) : t("verifiedMaintlerFallback")}
@@ -598,7 +630,7 @@ export default function AssetPublicPage() {
                     {isExpanded && (
                       <div className="mt-3 ml-11 bg-zinc-50 rounded-xl px-4 py-3 border border-zinc-100">
                         {svc.notes
-                          ? <><p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wide mb-1">{t("notesLabel")}</p><p className="text-[13px] text-zinc-700 leading-relaxed">{svc.notes}</p></>
+                          ? <><p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wide mb-1">{t("notesLabel")}</p><p className="text-[13px] lg:text-[15px] text-zinc-700 leading-relaxed">{svc.notes}</p></>
                           : <p className="text-[12px] text-zinc-400 italic">{t("noNotesForService")}</p>
                         }
                       </div>
@@ -612,7 +644,7 @@ export default function AssetPublicPage() {
 
         {/* ── CONTACT THE MECHANIC ── */}
         {!isDemo && asset.created_by && asset.created_by !== mechanicId && (
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm px-5 py-4 flex items-center gap-3">
+          <div className="order-4 bg-white rounded-2xl border border-zinc-200 shadow-sm px-5 py-4 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
               <MessageCircle size={16} className="text-blue-500" />
             </div>
@@ -629,27 +661,7 @@ export default function AssetPublicPage() {
           </div>
         )}
 
-        {/* ── FOOTER ── */}
-        <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm px-5 py-4 flex items-center gap-3">
-          <ShieldCheck size={18} className="text-red-500 shrink-0" />
-          <div>
-            <p className="text-[12px] font-bold text-zinc-800">{t("verifiedByMaintlyTitle")}</p>
-            <p className="text-[11px] text-zinc-400">{t("verifiedByMaintlyDesc")}</p>
-          </div>
         </div>
-
-        <p className="text-center text-[10px] text-zinc-400 pb-2">
-          {t("poweredByPrefix")} <span className="font-bold text-zinc-600">MaintlyQR</span> · {t("poweredByTagline")}
-        </p>
-
-        {!isDemo && (
-          <button
-            onClick={() => setShowReportModal(true)}
-            className="mx-auto flex items-center gap-1 text-[10px] text-zinc-300 hover:text-red-500 transition-colors pb-4"
-          >
-            <Flag size={11} /> {t("reportIssueLink")}
-          </button>
-        )}
       </div>
 
       {/* ══ STICKY ACTION BAR ══════════════════════════════════════════════════ */}
@@ -657,13 +669,13 @@ export default function AssetPublicPage() {
         style={{paddingBottom: 'max(env(safe-area-inset-bottom), 12px)'}}>
 
         {isDemo ? (
-          <div className="max-w-lg mx-auto px-4 pt-3 pb-1 text-center">
-            <p className="text-[12px] text-zinc-500 mb-2">
+          <div className="max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 pt-3 pb-1 text-center lg:text-left lg:flex lg:items-center lg:justify-between lg:gap-6">
+            <p className="text-[12px] lg:text-[14px] text-zinc-500 mb-2 lg:mb-0">
               {t("demoBannerText")}
             </p>
             <a
               href="/register"
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-[14px] bg-red-600 hover:bg-red-500 text-white shadow-sm transition-all active:scale-[0.97]"
+              className="w-full lg:w-auto lg:shrink-0 lg:px-10 flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-[14px] lg:text-[15px] bg-red-600 hover:bg-red-500 text-white shadow-sm transition-all active:scale-[0.97]"
             >
               {t("demoCreateOwnButton")}
             </a>
