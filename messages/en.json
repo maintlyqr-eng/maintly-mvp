@@ -410,7 +410,7 @@
   "PricingPage": {
     "eyebrow": "Pricing",
     "title": "Free. Always will be.",
-    "subtitle": "No plans, no tiers, no credit card. Every feature on MaintlyQR is free for every Maintler — always.",
+    "subtitle": "No plans, no tiers, no credit card. Viewing histories, signing up and logging services is free for every Maintler.",
     "freeTitle": "Free",
     "freeForever": "forever",
     "freeItem1": "Scan and view any asset's history — no account needed",
@@ -420,7 +420,7 @@
     "freeItem5": "Verified badge for professionals — also free",
     "getStartedFree": "Get Started Free",
     "sustainabilityTitle": "How we'll keep this running",
-    "sustainabilityText": "MaintlyQR will never charge you or your team to use it. Down the road we may explore ways to support the project, like advertising partnerships — but that will never mean fees for Maintlers."
+    "sustainabilityText": "Viewing an asset's history, signing up and logging services is free. Down the road we may explore ways to support the project, like advertising partnerships."
   },
   "ResourcesPage": {
     "eyebrow": "Resources",

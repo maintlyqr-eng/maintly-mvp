@@ -410,7 +410,7 @@
   "PricingPage": {
     "eyebrow": "Precios",
     "title": "Gratis. Para siempre.",
-    "subtitle": "Sin planes, sin niveles, sin tarjeta de crédito. Todas las funciones de MaintlyQR son gratis para cada Maintler — siempre.",
+    "subtitle": "Sin planes, sin niveles, sin tarjeta de crédito. Ver historiales, registrarte y cargar servicios es gratis para cada Maintler.",
     "freeTitle": "Gratis",
     "freeForever": "para siempre",
     "freeItem1": "Escaneá y mirá el historial de cualquier equipo — sin necesidad de cuenta",
@@ -420,7 +420,7 @@
     "freeItem5": "Insignia de verificado para profesionales — también gratis",
     "getStartedFree": "Empezá Gratis",
     "sustainabilityTitle": "Cómo vamos a sostener esto",
-    "sustainabilityText": "MaintlyQR nunca te va a cobrar a vos ni a tu equipo por usarlo. Más adelante podríamos explorar formas de sostener el proyecto, como alianzas publicitarias — pero eso nunca va a significar cobrarles a los Maintlers."
+    "sustainabilityText": "Ver el historial de un equipo, registrarte y cargar servicios es gratis. Más adelante podríamos explorar formas de sostener el proyecto, como alianzas publicitarias."
   },
   "ResourcesPage": {
     "eyebrow": "Recursos",

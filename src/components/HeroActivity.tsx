@@ -22,6 +22,10 @@ function countryName(code: string | null, locale: string): string | null {
   try { return new Intl.DisplayNames([locale], { type: "region" }).of(code.toUpperCase()) ?? code; } catch { return code; }
 }
 
+// 21/12/2026 (Facu): solo se muestra actividad de las últimas 48 horas; si
+// no hay nada tan reciente, la línea no aparece.
+const FRESH_MS = 48 * 3600_000;
+
 export default function HeroActivity({ className = "" }: { className?: string }) {
   const t = useTranslations("HeroActivity");
   const locale = useLocale();
@@ -30,7 +34,7 @@ export default function HeroActivity({ className = "" }: { className?: string })
   const [show, setShow] = useState(true);
 
   useEffect(() => {
-    const load = () => fetch("/api/public-activity").then((r) => r.json()).then((j) => setEvents(j.events ?? [])).catch(() => {});
+    const load = () => fetch("/api/public-activity").then((r) => r.json()).then((j) => setEvents(((j.events ?? []) as Ev[]).filter((e) => Date.now() - Date.parse(e.at) < FRESH_MS))).catch(() => {});
     load();
     const id = setInterval(load, 120_000);
     return () => clearInterval(id);

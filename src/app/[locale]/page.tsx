@@ -237,6 +237,11 @@ export default function HomePage() {
   // secundaria de mobile, más abajo del hero a pantalla completa. Viven acá
   // como variables para no duplicar el JSX/las traducciones en los dos
   // lugares (mismo patrón que "const card" en Login/Register).
+  // 21/12/2026 (Facu): los contadores no se muestran en la portada hasta que
+  // haya números que sumen credibilidad. Vuelven solos al pasar este umbral.
+  const STATS_MIN_ASSETS = 500;
+  const showStats = (stats?.machines ?? 0) >= STATS_MIN_ASSETS;
+
   const trustBar = (
     <div className="w-full max-w-[680px] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-zinc-700 rounded-xl bg-white/80 backdrop-blur-sm border border-zinc-200/80 shadow-sm px-4" style={{marginTop:'0.8vh', paddingTop:'clamp(4px,0.6vh,8px)', paddingBottom:'clamp(4px,0.6vh,8px)'}}>
       <ShieldCheck className="text-red-500 shrink-0" style={{width:'clamp(11px,0.9vw,14px)', height:'clamp(11px,0.9vw,14px)'}} />
@@ -514,6 +519,7 @@ export default function HomePage() {
         <div className="absolute left-0 right-0 z-10 px-4" style={{bottom:'1.5vh'}}>
           {/* Stats en vivo — antes vivían en la sección secundaria; ahora
               entran acá arriba de los botones, en el hueco de la foto. */}
+{showStats && (
           <div className="w-full grid grid-cols-4 rounded-xl overflow-hidden bg-zinc-900/95" style={{marginBottom:'1.2vh'}}>
             {[
               { value: stats ? stats.machines.toLocaleString() : "—", label: t("statMachines") },
@@ -527,6 +533,7 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          )}
 
           <div className="flex flex-row gap-2 w-full" style={{marginBottom:'1.2vh'}}>
             <button
@@ -561,11 +568,6 @@ export default function HomePage() {
           <div className="flex flex-nowrap items-center justify-center gap-[5px] text-zinc-500 overflow-hidden" style={{marginBottom:'1.1vh'}}>
             <ShieldCheck className="text-red-500 shrink-0" size={11} />
             <span className="text-[8.5px] whitespace-nowrap">{t("trustBarText")}</span>
-            <div className="flex -space-x-1.5 shrink-0">
-              {["#dc2626","#1d4ed8","#16a34a","#d97706","#7c3aed"].map((color, i) => (
-                <div key={i} className="rounded-full border border-white" style={{background:color, width:'14px', height:'14px'}} />
-              ))}
-            </div>
             <a
               href="/asset/demogen001"
               target="_blank"
@@ -695,7 +697,7 @@ export default function HomePage() {
         </div>
 
         {trustBar}
-        {statsGrid}
+        {showStats && statsGrid}
         {pillarsGrid}
         {footerLinks}
 
