@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import HoverAvatar from "@/components/HoverAvatar";
 import ContactSupportWidgetIntl from "@/components/ContactSupportWidgetIntl";
 import { navItems } from "@/lib/dashboardNav";
@@ -74,6 +74,18 @@ export default function DashboardSidebarIntl({
     supabase.from("mechanics").update({ last_active_at: new Date().toISOString() }).eq("id", mechanicId)
       .then(({ error }) => { if (error) console.error("last_active_at stamp failed", error.message); });
   }, [mechanicId]);
+
+  // Idioma de la cuenta: es el que usan los mails (código, contraseña). Las
+  // cuentas viejas y las de Google no lo tenían, y les llegaban en inglés.
+  // Solo escribe cuando falta o cuando la persona cambió de idioma.
+  const locale = useLocale();
+  useEffect(() => {
+    if (!mechanicId || !navigator.onLine) return;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session || session.user.user_metadata?.locale === locale) return;
+      return supabase.auth.updateUser({ data: { locale } });
+    }).catch(() => {});
+  }, [mechanicId, locale]);
 
   // Facu (17 jul 2026): "ahí debería decir Maintler Mecánico, dueño,
   // electricista, etc." — the footer used to always show the generic
