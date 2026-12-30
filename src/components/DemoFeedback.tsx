@@ -48,17 +48,17 @@ export default function DemoFeedback() {
 
   const open = reason !== null;
   return (
-    <form onSubmit={send} className="order-5 bg-white rounded-2xl border border-zinc-200 shadow-sm px-5 py-5">
-      <h2 className="text-[15px] lg:text-[18px] font-black text-zinc-900">{t("title")}</h2>
-      <p className="text-[13px] text-zinc-500 mt-1 mb-4">{t("desc")}</p>
-      <div className="flex flex-wrap gap-2">
+    <form onSubmit={send} className="order-5 bg-white rounded-2xl border border-zinc-200 shadow-sm px-5 py-5 lg:py-4">
+      <h2 className="text-[15px] lg:text-[16px] font-black text-zinc-900">{t("title")}</h2>
+      <p className="text-[13px] text-zinc-500 mt-1 mb-4 lg:mt-0.5 lg:mb-3">{t("desc")}</p>
+      <div className="flex flex-wrap gap-2 lg:grid lg:grid-cols-2">
         {REASONS.map((r) => (
           <button
             key={r}
             type="button"
             aria-pressed={reason === r}
             onClick={() => setReason(r)}
-            className={`px-3.5 py-2.5 rounded-xl text-[13px] font-semibold border transition-colors ${reason === r ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-700 border-zinc-300 hover:border-zinc-500"}`}
+            className={`px-3.5 lg:px-2 py-2.5 lg:py-2 rounded-xl text-[13px] lg:text-[12px] font-semibold border transition-colors ${reason === r ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-700 border-zinc-300 hover:border-zinc-500"}`}
           >
             {t(`reason_${r}`)}
           </button>
@@ -68,7 +68,7 @@ export default function DemoFeedback() {
         <div className="mt-4 space-y-3">
           <div>
             <label htmlFor="demo-feedback-text" className="text-[13px] font-bold text-zinc-700">{t("textLabel")}</label>
-            <textarea id="demo-feedback-text" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-[16px] lg:text-[14px] text-zinc-900 outline-none focus:border-red-500 resize-none" />
+            <textarea id="demo-feedback-text" rows={2} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-[16px] lg:text-[14px] text-zinc-900 outline-none focus:border-red-500 resize-none" />
           </div>
           <div>
             <label htmlFor="demo-feedback-contact" className="text-[13px] font-bold text-zinc-700">{t("contactLabel")}</label>

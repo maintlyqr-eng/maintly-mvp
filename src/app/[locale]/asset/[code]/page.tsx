@@ -465,7 +465,7 @@ export default function AssetPublicPage() {
   const assetTypeDisplay = tAssetTypes(asset.asset_type);
 
   return (
-    <div className="min-h-screen bg-zinc-50 pb-32">
+    <div className={`min-h-screen bg-zinc-50 pb-32 ${isDemo ? "lg:pb-20" : ""}`}>
 
       {/* ── HEADER ── */}
       <div className="bg-white border-b border-zinc-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10 shadow-sm">
@@ -493,7 +493,7 @@ export default function AssetPublicPage() {
           izquierda, historial a la derecha) en vez de una columna angosta. En
           celular los envoltorios son "contents" y el orden visual es el de
           siempre gracias a las clases order-N. */}
-      <div className="max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 py-6 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:items-start">
+      <div className={`max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 py-6 ${isDemo ? "lg:pb-3" : ""} flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:items-start`}>
 
         <div className="contents lg:block lg:space-y-4 lg:sticky lg:top-28">
 
@@ -573,7 +573,12 @@ export default function AssetPublicPage() {
           </div>
         </div>
 
-        <p className="order-6 text-center text-[10px] lg:text-[12px] text-zinc-400 pb-2">
+        {/* En escritorio va en la columna izquierda, donde sobra lugar, para
+            que el demo entre sin desplazarse; en el celular, debajo del
+            historial (order). */}
+        {isDemo && <DemoFeedback />}
+
+        <p className={`order-6 ${isDemo ? "lg:hidden " : ""}text-center text-[10px] lg:text-[12px] text-zinc-400 pb-2`}>
           {t("poweredByPrefix")} <span className="font-bold text-zinc-600">MaintlyQR</span> · {t("poweredByTagline")}
         </p>
 
@@ -668,8 +673,6 @@ export default function AssetPublicPage() {
             </div>
           )}
         </div>
-
-        {isDemo && <DemoFeedback />}
 
         {/* ── CONTACT THE MECHANIC ── */}
         {!isDemo && asset.created_by && asset.created_by !== mechanicId && (
