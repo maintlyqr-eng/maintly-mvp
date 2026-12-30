@@ -3,8 +3,8 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { geoFromRequest } from "@/lib/geo";
 import { sendInboxAlert } from "@/lib/inboxAlert";
 
-// Mensajes de visitantes sin cuenta: "Hablemos" (portada), "Para empresas" y el
-// cuadro de opinión del demo. Se guardan en content_reports como "general_inquiry" (se
+// Mensajes de visitantes sin cuenta: "Hablemos" (portada), Soporte, "Para empresas"
+// y el cuadro de opinión del demo. Se guardan en content_reports como "general_inquiry" (se
 // ven en Admin → Reportes) y se avisa por mail.
 const WINDOW_MIN = 10;
 const MAX_PER_WINDOW = 20;
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
 
   const geo = geoFromRequest(req);
   await sendInboxAlert({
-    subject: `${fromDemo ? "Opinión desde el demo" : fromBusiness ? "Consulta de una empresa" : "Consulta desde la web"}${name ? ` de ${name}` : ""}`,
+    subject: `${fromDemo ? "Opinión desde el demo" : fromBusiness ? "Consulta de una empresa" : body?.source === "support" ? "Pedido de ayuda" : "Consulta desde la web"}${name ? ` de ${name}` : ""}`,
     lines: [
       message,
       "",

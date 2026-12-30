@@ -429,16 +429,13 @@
   "ResourcesPage": {
     "eyebrow": "Recursos",
     "title": "Todo lo demás, en un solo lugar.",
-    "subtitle": "Legal, soporte y guías — fáciles de encontrar, fáciles de usar.",
+    "subtitle": "Ayuda, soporte y legales.",
     "legalHubTitle": "Centro Legal",
     "legalHubSub": "Términos de servicio, política de privacidad y política de cookies.",
     "supportTitle": "Soporte",
     "supportSub": "¿Preguntas o problemas? Te respondemos personalmente.",
     "helpCenterTitle": "Centro de Ayuda",
-    "helpCenterSub": "Guías y respuestas para todo Maintler.",
-    "blogTitle": "Blog",
-    "blogSub": "Novedades e historias desde el campo.",
-    "comingSoon": "Próximamente"
+    "helpCenterSub": "Cómo cargar máquinas, imprimir el QR y todo lo demás."
   },
   "AboutPage": {
     "eyebrow": "Nosotros",
@@ -2351,7 +2348,8 @@
     "sendingButton": "Enviando...",
     "successTitle": "¡Gracias por escribirnos!",
     "successDesc": "Recibimos tu consulta. El equipo de MaintlyQR te va a contactar a la brevedad.",
-    "done": "Listo"
+    "done": "Listo",
+    "introSupport": "Contanos qué te pasó o qué necesitás y dejanos tu contacto. Te respondemos nosotros."
   },
   "QRScannerModal": {
     "title": "Escanear Código QR",

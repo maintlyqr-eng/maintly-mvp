@@ -58,6 +58,8 @@ export const config = {
     "/(es|pt)/resources",
     "/about",
     "/(es|pt)/about",
+    "/help",
+    "/(es|pt)/help",
     "/business",
     "/(es|pt)/business",
     "/legal",

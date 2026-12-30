@@ -35,6 +35,11 @@ export const SEO_PAGES: Record<string, Record<AppLocale, Text>> = {
     es: { title: "Registro de mantenimiento gratis | Precios de MaintlyQR", description: "Ver historiales, crear la cuenta y cargar servicios es gratis. Sin tarjeta de crédito." },
     pt: { title: "Registro de manutenção grátis | Preços do MaintlyQR", description: "Ver históricos, criar a conta e registrar serviços é grátis. Sem cartão de crédito." },
   },
+  "/help": {
+    en: { title: "Help Center | How to use MaintlyQR", description: "How to add a machine, print and place its QR code, log services, set reminders and share the maintenance history." },
+    es: { title: "Centro de Ayuda | Cómo usar MaintlyQR", description: "Cómo cargar una máquina, imprimir y pegar su código QR, registrar servicios, poner recordatorios y compartir el historial." },
+    pt: { title: "Central de Ajuda | Como usar o MaintlyQR", description: "Como cadastrar uma máquina, imprimir e colar o QR code, registrar serviços, criar lembretes e compartilhar o histórico." },
+  },
   "/business": {
     en: { title: "Maintenance history for fleets and companies | MaintlyQR", description: "All your machines in one dashboard, upcoming services and a report for each one. Tell us what system you use." },
     es: { title: "Historial de mantenimiento para flotas y empresas | MaintlyQR", description: "Todas tus máquinas en un panel, los próximos services y un reporte de cada una. Contanos qué sistema usás." },

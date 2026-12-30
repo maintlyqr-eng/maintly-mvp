@@ -418,7 +418,7 @@ export const INDUSTRIES: Industry[] = [
         notes: ["Teste com carga por 2 horas. Pressão e temperatura estáveis.", "Manutenção geral. Líquido verificado, correias em bom estado.", "Óleo do motor e filtros de óleo e combustível."],
         faq: [
           ["Serve para equipamentos de aluguel?", "Sim. O equipamento vai de um local a outro com seu histórico, e quem recebe vê tudo escaneando o QR."],
-          ["Posso programar a próxima manutenção?", "Você define a data ou as horas do próximo em qualquer serviço registrado, e ele aparece nos Serviços Programados."],
+          ["Posso programar a próxima manutenção?", "Você define a data ou as horas do próximo em qualquer serviço registrado, e ele aparece nos Serviços Agendados."],
         ],
       },
     },

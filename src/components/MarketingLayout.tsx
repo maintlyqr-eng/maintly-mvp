@@ -30,6 +30,7 @@ const NAV_ITEMS: { key: string; href: string }[] = [
   { key: "howItWorks", href: "/how-it-works" },
   { key: "industries", href: "/industries" },
   { key: "pricing", href: "/pricing" },
+  { key: "business", href: "/business" },
   { key: "resources", href: "/resources" },
   { key: "about", href: "/about" },
 ];

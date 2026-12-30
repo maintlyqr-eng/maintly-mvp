@@ -1,6 +1,7 @@
 "use client";
 
 import MarketingLayout from "@/components/MarketingLayout";
+import ContactButton from "@/components/ContactButton";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Target, Users, Mail } from "lucide-react";
 
@@ -36,9 +37,9 @@ export default function AboutPage() {
           <Mail size={18} />
         </div>
         <p className="text-zinc-500 text-[13px]">{t("questionsPrompt")}</p>
-        <a href="mailto:support@maintlyqr.com" className="font-black text-red-600 hover:text-red-700 text-[14px]">
+        <ContactButton className="font-black text-red-600 hover:text-red-700 text-[14px]">
           support@maintlyqr.com
-        </a>
+        </ContactButton>
       </div>
     </MarketingLayout>
   );

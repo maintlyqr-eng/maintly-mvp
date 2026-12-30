@@ -226,6 +226,7 @@ export default function HomePage() {
     { label: tNav("howItWorks"), href: "/how-it-works" },
     { label: tNav("industries"), href: "/industries" },
     { label: tNav("pricing"), href: "/pricing" },
+    { label: tNav("business"), href: "/business" },
     { label: tNav("resources"), href: "/resources" },
     { label: tNav("about"), href: "/about" },
   ];
@@ -362,7 +363,7 @@ export default function HomePage() {
           <img src="/images/maintly-logo-full.png" alt="MaintlyQR" className="h-10 md:h-[clamp(40px,7vh,84px)] w-auto object-contain" />
         </a>
 
-        <div className="hidden md:flex items-center gap-4 lg:gap-7 xl:gap-10">
+        <div className="hidden md:flex items-center gap-4 lg:gap-5 xl:gap-6 2xl:gap-10">
           {navLinks.map(({ label, href }, i) => (
             <Link key={href} href={href} className={`${i > 3 ? "hidden lg:inline " : ""}text-zinc-700 hover:text-zinc-900 font-medium transition-colors whitespace-nowrap`} style={{fontSize:'clamp(11px,0.85vw,13px)'}}>
               {label}

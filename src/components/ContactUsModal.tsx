@@ -24,7 +24,7 @@ import { X, MessageCircle, Send, CheckCircle2, AlertCircle } from "lucide-react"
 // el sentido de este formulario es que el equipo de soporte pueda
 // responderle a la persona, así que sin un email o teléfono el mensaje no
 // sirve de nada.
-export default function ContactUsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function ContactUsModal({ open, onClose, source = "home" }: { open: boolean; onClose: () => void; source?: "home" | "support" }) {
   const t = useTranslations("ContactUsModal");
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
@@ -62,7 +62,7 @@ export default function ContactUsModal({ open, onClose }: { open: boolean; onClo
     const ok = await fetch("/api/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ source: "home", name, contact, message }),
+      body: JSON.stringify({ source, name, contact, message }),
     }).then((r) => r.ok).catch(() => false);
     setSending(false);
 
@@ -96,7 +96,7 @@ export default function ContactUsModal({ open, onClose }: { open: boolean; onClo
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
-            <p className="text-[13px] text-zinc-500">{t("intro")}</p>
+            <p className="text-[13px] text-zinc-500">{t(source === "support" ? "introSupport" : "intro")}</p>
 
             <div>
               <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-1.5 block">{t("nameLabel")}</label>
