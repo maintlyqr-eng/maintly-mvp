@@ -415,6 +415,7 @@ function LoginForm() {
               poco más (zinc-400) para que siga leyéndose como un botón
               separado de la superficie, no que se funda con ella. ── */}
           <GoogleSignInButton
+            label={t("continueWithGoogle")}
             onStart={() => { setError(""); setLoading(true); }}
             onError={() => { setLoading(false); setError(t("googleSignInError")); }}
             fallback={

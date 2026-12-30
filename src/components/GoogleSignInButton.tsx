@@ -60,14 +60,32 @@ function whenVisible(el: HTMLElement, signal: AbortSignal): Promise<void> {
   });
 }
 
+// Google dibuja primero un botón provisorio en inglés y después lo cambia por
+// el definitivo (un iframe, en el idioma de la persona). Espera a que el
+// provisorio ya no se vea; como mucho 4 segundos.
+async function whenSettled(box: HTMLElement): Promise<void> {
+  const start = Date.now();
+  while (Date.now() - start < 4000) {
+    const iframe = box.querySelector("iframe");
+    const temporary = box.querySelector<HTMLElement>("[role=button]");
+    if (iframe && iframe.offsetHeight > 0 && !temporary?.offsetHeight) break;
+    await new Promise((done) => window.setTimeout(done, 80));
+  }
+  // Un respiro para que el iframe termine de pintar.
+  await new Promise((done) => window.setTimeout(done, 200));
+}
+
 export default function GoogleSignInButton({
   onStart,
   onError,
+  label,
   fallback,
 }: {
   /** Google ya devolvió la credencial y se está por abrir la sesión. */
   onStart: () => void;
   onError: () => void;
+  /** "Continuar con Google", en el idioma de la página. */
+  label: string;
   fallback: React.ReactNode;
 }) {
   const locale = useLocale();
@@ -104,7 +122,8 @@ export default function GoogleSignInButton({
         type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular",
         logo_alignment: "center", locale, width: Math.min(400, Math.floor(box.clientWidth)),
       });
-      setMode("google");
+      await whenSettled(box);
+      if (active) setMode("google");
     }
     init().catch(() => { if (active) setMode("fallback"); });
     return () => { active = false; abort.abort(); };
@@ -113,9 +132,27 @@ export default function GoogleSignInButton({
   if (mode === "fallback") return <>{fallback}</>;
   return (
     <div className="relative min-h-[44px]">
-      {mode === "loading" && <div aria-hidden="true" className="absolute inset-0 rounded-md bg-white/80 border border-zinc-300 animate-pulse" />}
       {/* color-scheme: sin esto el marco de Google pinta un recuadro blanco sobre fondo oscuro. */}
-      <div ref={boxRef} className="w-full flex justify-center" style={{ colorScheme: "light" }} />
+      <div ref={boxRef} className={`w-full flex justify-center ${mode === "google" ? "" : "opacity-0"}`} style={{ colorScheme: "light" }} />
+      {/* Mientras carga se ve esta copia quieta, igual al botón final. Deja
+          pasar el clic, así que si el de Google ya está abajo, funciona. */}
+      {mode === "loading" && (
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 mx-auto max-w-[400px] h-10 flex items-center justify-center gap-2 rounded-[4px] border border-[#dadce0] bg-white text-[14px] font-medium text-[#3c4043] pointer-events-none">
+          <GoogleLogo />
+          {label}
+        </div>
+      )}
     </div>
+  );
+}
+
+function GoogleLogo() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18">
+      <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.08-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" />
+      <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33C2.44 15.98 5.48 18 9 18z" />
+      <path fill="#FBBC05" d="M3.97 10.71c-.18-.54-.28-1.71-.28-1.71s.1-1.17.28-1.71V4.96H.96C.35 6.18 0 7.55 0 9s.35 2.82.96 4.04l3.01-2.33z" />
+      <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z" />
+    </svg>
   );
 }

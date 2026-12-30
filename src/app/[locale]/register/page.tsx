@@ -317,6 +317,7 @@ export default function RegisterPage() {
                 {/* Con Google se acepta al continuar: el aviso va pegado al botón y la
                     constancia se guarda igual que con email (migración 048). */}
                 <GoogleSignInButton
+                  label={t("continueWithGoogle")}
                   onStart={() => { setError(""); setLoading(true); markGoogleTerms(); }}
                   onError={() => { setLoading(false); setError(t("googleSignInError")); }}
                   fallback={
