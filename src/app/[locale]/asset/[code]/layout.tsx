@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { getTranslations } from "next-intl/server";
+import { DEMO_PATH, languageUrls, localeUrl } from "@/lib/seo";
 
 // Incremento 28 (Facu): "capaz mejor poner un cartelito q diga algo mas
 // confiable q una pagina web" -- pidió que compartir/abrir el link de un
@@ -25,6 +26,8 @@ import { getTranslations } from "next-intl/server";
 // Usa la anon key (no getSupabaseAdmin) porque "assets: lectura pública
 // total" ya permite este mismo read sin sesión -- ver supabase/schema.sql.
 
+type Props = { params: Promise<{ locale: string; code: string }> };
+
 type AssetMetaRow = {
   asset_type: string;
   brand: string | null;
@@ -35,11 +38,19 @@ type AssetMetaRow = {
 
 const FALLBACK_IMAGE = { url: "/images/og-image.jpg", width: 1200, height: 675 };
 
-export async function generateMetadata({
+// Las máquinas de los clientes se abren con su QR o su enlace, pero no aparecen
+// en Google. La única que sí queremos que se encuentre es la del demo.
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { locale, code } = await props.params;
+  const base = await cardMetadata(props);
+  return DEMO_PATH.endsWith(`/${code}`)
+    ? { ...base, alternates: { canonical: localeUrl(DEMO_PATH, locale), languages: languageUrls(DEMO_PATH) } }
+    : { ...base, robots: { index: false, follow: false } };
+}
+
+async function cardMetadata({
   params,
-}: {
-  params: Promise<{ locale: string; code: string }>;
-}): Promise<Metadata> {
+}: Props): Promise<Metadata> {
   const { locale, code } = await params;
   const t = await getTranslations({ locale, namespace: "AssetMetadata" });
 

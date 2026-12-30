@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   // nuevo generateMetadata de asset/[code]) se resuelva sola a una URL
   // absoluta -- lo necesitan tanto Open Graph como Twitter Cards, que no
   // aceptan rutas relativas.
-  metadataBase: new URL("https://maintlyqr.com"),
+  metadataBase: new URL("https://www.maintlyqr.com"),
   title: "MaintlyQR",
   description: "One QR. Lifetime maintenance history for any asset, anywhere in the world.",
   // Vista previa genérica (WhatsApp/Slack/iMessage/etc.) para cualquier
