@@ -67,6 +67,39 @@ export default function AnalyticsSection({
         <p className="text-[13px] text-zinc-400 text-center py-16">{t("loading")}</p>
       ) : (
         <>
+          {analyticsData.funnel && (() => {
+            const { events, fromDemo, withAsset } = analyticsData.funnel;
+            const steps: [string, number, number | null][] = [
+              [t("funnelDemoView"), events.demo_view ?? 0, null],
+              [t("funnelDemoTry"), events.demo_try ?? 0, null],
+              [t("funnelFeedback"), events.feedback_sent ?? 0, null],
+              [t("funnelDemoCta"), events.demo_cta ?? 0, null],
+              [t("funnelHomeCta"), events.home_cta ?? 0, null],
+              [t("funnelRegisterView"), events.register_view ?? 0, fromDemo.register_view ?? 0],
+              [t("funnelRegisterSubmit"), events.register_submit ?? 0, fromDemo.register_submit ?? 0],
+              [t("funnelCodeShown"), events.code_shown ?? 0, fromDemo.code_shown ?? 0],
+              [t("funnelAccountReady"), events.account_ready ?? 0, fromDemo.account_ready ?? 0],
+              [t("funnelWithAsset"), withAsset, null],
+            ];
+            const max = Math.max(1, ...steps.map((s) => s[1]));
+            return (
+              <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-sm">
+                <SectionTitle>{t("funnelTitle")}</SectionTitle>
+                <p className="text-[12px] text-zinc-500 mt-1 mb-4">{t("funnelNote")}</p>
+                <div className="space-y-2.5">
+                  {steps.map(([label, count, demo]) => (
+                    <div key={label} className="flex items-center gap-3">
+                      <span className="text-[12px] font-semibold text-zinc-700 w-44 sm:w-64 shrink-0">{label}</span>
+                      <div className="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden"><div className="h-full bg-red-500 rounded-full" style={{ width: `${(count / max) * 100}%` }} /></div>
+                      <span className="text-[13px] font-black text-zinc-900 w-10 text-right shrink-0">{count}</span>
+                      <span className="hidden sm:block text-[11px] text-zinc-500 w-28 shrink-0">{demo !== null ? t("funnelFromDemo", { count: demo }) : ""}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Incremento 15: cuántos Maintlers hay en total y de qué
               profesión — lo primero que Facu pidió poder ver acá,
               antes de "usuarios activos" (que mide otra cosa:

@@ -484,6 +484,18 @@ function DashboardPageInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authChecked]);
 
+  // Cuenta recién creada (?welcome=1, ver src/lib/signupFlow.ts): se abre
+  // directo el formulario del primer equipo.
+  useEffect(() => {
+    if (!authChecked || searchParams.get("welcome") !== "1") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAddStep("new");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("welcome");
+    window.history.replaceState({}, "", url.toString());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authChecked]);
+
   // ── Live search: services (debounced, searches full history, not just the recent 6) ──
   useEffect(() => {
     const q = searchQuery.trim();
@@ -1259,7 +1271,10 @@ function DashboardPageInner() {
                 </div>
               </div>
               {assetCards.length === 0 ? (
-                <p className="text-[12px] text-zinc-400 text-center py-6">{t("noAssetsYet")}</p>
+                <div className="text-center py-6">
+                  <p className="text-[13px] text-zinc-500 mb-3">{t("noAssetsYet")}</p>
+                  <button onClick={() => setAddStep("new")} className="bg-red-600 hover:bg-red-500 text-white font-bold px-5 py-2.5 rounded-xl text-[13px] transition-colors">{t("addFirstAsset")}</button>
+                </div>
               ) : (
                 <>
                   <div

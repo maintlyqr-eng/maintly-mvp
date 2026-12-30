@@ -554,6 +554,8 @@ export type AnalyticsData = {
   geo?: {
     mechanics: GeoTally; assets: GeoTally; scans: GeoTally;
   };
+  // Migración 062: recorrido demo → registro → cuenta.
+  funnel?: { events: Record<string, number>; fromDemo: Record<string, number>; withAsset: number } | null;
 };
 export type GeoTally = {
   byCountry: { country: string; count: number }[];

@@ -11,6 +11,8 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowRight, ShieldCheck, Camera, Keyboard, User, Globe, Clock, TrendingUp, LogOut, LayoutGrid, X, Menu, Wrench, FileText, ExternalLink, MessageCircle, QrCode } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { trackFunnel } from "@/lib/funnel";
+import { isNewAccount, WELCOME_PATH } from "@/lib/signupFlow";
 import QRScannerModal from "@/components/QRScannerModal";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ContactUsModal from "@/components/ContactUsModal";
@@ -90,11 +92,22 @@ export default function HomePage() {
   // hash de la URL. Ahora el redirect de seguridad solo se dispara en ESE
   // caso puntual, nunca en una visita común a Home ya logueado.
   const authRedirectingRef = useRef(false);
+  // Enlace de "olvidé mi contraseña" que Supabase mandó acá en vez de a
+  // /reset-password: se reenvía, con la sesión ya iniciada o con el aviso de
+  // enlace vencido.
+  const recoveryRef = useRef(false);
   useLayoutEffect(() => {
+    const hash = window.location.hash;
+    if (hash.includes("error_code=otp_expired")) {
+      router.replace("/reset-password?expired=1");
+      return;
+    }
+    recoveryRef.current = hash.includes("type=recovery");
     if (typeof window !== "undefined" && window.location.hash.includes("access_token")) {
       setAuthRedirecting(true);
       authRedirectingRef.current = true;
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -108,6 +121,11 @@ export default function HomePage() {
         setUserName("");
       }
       setAuthReady(true);
+      if (session && recoveryRef.current) {
+        recoveryRef.current = false;
+        router.push("/reset-password");
+        return;
+      }
 
       // Incremento 20: red de contención para el login con Google. Login y
       // Register ya tienen su propio listener que manda a /dashboard o
@@ -125,10 +143,10 @@ export default function HomePage() {
       // caso que lo motivó (login con Google mal redirigido a Home), pero
       // ya no dispara en una visita común y silvestre a Home estando
       // logueado, sin importar qué evento reporte Supabase de fondo.
-      if (event === "SIGNED_IN" && session && authRedirectingRef.current) {
-        const { data: m } = await supabase.from("mechanics").select("suspended, deleted_at, profession").eq("id", session.user.id).maybeSingle();
+      if (event === "SIGNED_IN" && session && authRedirectingRef.current && !window.location.pathname.includes("reset-password")) {
+        const { data: m } = await supabase.from("mechanics").select("suspended, deleted_at, created_at").eq("id", session.user.id).maybeSingle();
         if (m?.deleted_at || m?.suspended) return; // el listener de Login ya muestra el error si vino de ahí; acá no hay dónde mostrarlo, así que no forzamos nada más.
-        router.push(m?.profession ? "/dashboard" : "/register/profession");
+        router.push(isNewAccount(m?.created_at) ? WELCOME_PATH : "/dashboard");
       }
     });
     return () => subscription.unsubscribe();
@@ -350,8 +368,8 @@ export default function HomePage() {
         </a>
 
         <div className="hidden md:flex items-center gap-4 lg:gap-7 xl:gap-10">
-          {navLinks.map(({ label, href }) => (
-            <a key={href} href={href} className="text-zinc-700 hover:text-zinc-900 font-medium transition-colors whitespace-nowrap" style={{fontSize:'clamp(11px,0.85vw,13px)'}}>
+          {navLinks.map(({ label, href }, i) => (
+            <a key={href} href={href} className={`${i > 3 ? "hidden lg:inline " : ""}text-zinc-700 hover:text-zinc-900 font-medium transition-colors whitespace-nowrap`} style={{fontSize:'clamp(11px,0.85vw,13px)'}}>
               {label}
             </a>
           ))}
@@ -391,8 +409,11 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="flex items-center gap-2.5">
-              <Link href="/login" className="flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white font-black tracking-wide rounded-xl transition-all uppercase px-4 py-2 shadow-md shadow-red-900/20" style={{fontSize:'clamp(10px,0.75vw,12px)'}}>
-                <User size={13} /> {tNav("login")}
+              <Link href="/login" aria-label={tNav("login")} title={tNav("login")} className="flex items-center gap-2 text-zinc-700 hover:text-red-600 font-bold rounded-xl transition-all px-2 py-2 whitespace-nowrap" style={{fontSize:'clamp(11px,0.8vw,13px)'}}>
+                <User size={15} /> <span className="hidden xl:inline">{tNav("login")}</span>
+              </Link>
+              <Link href="/register?from=home" onClick={() => trackFunnel("home_cta")} className="flex items-center bg-red-600 hover:bg-red-500 text-white font-black rounded-xl transition-all px-4 py-2 shadow-md shadow-red-900/20 whitespace-nowrap" style={{fontSize:'clamp(11px,0.8vw,13px)'}}>
+                <span className="xl:hidden">{tNav("createAccountShort")}</span><span className="hidden xl:inline">{tNav("createAccount")}</span>
               </Link>
             </div>
           )}
@@ -420,8 +441,8 @@ export default function HomePage() {
                 <LayoutGrid size={12} /> {userName}
               </a>
             ) : (
-              <Link href="/login" className="flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white font-black tracking-wide rounded-lg transition-all uppercase px-3 py-1.5 text-[11px] shadow-md shadow-red-900/20">
-                <User size={12} /> {tNav("login")}
+              <Link href="/register?from=home" onClick={() => trackFunnel("home_cta")} className="flex items-center bg-red-600 hover:bg-red-500 text-white font-black rounded-lg transition-all px-3 py-2 text-[12px] shadow-md shadow-red-900/20 whitespace-nowrap">
+                {tNav("createAccountShort")}
               </Link>
             )}
           </div>
@@ -446,6 +467,11 @@ export default function HomePage() {
 
       {mobileMenuOpen && (
         <div className="md:hidden relative z-40 bg-white border-b border-zinc-200 shadow-lg flex flex-col px-5 py-4 gap-1">
+          {!loggedIn && (
+            <Link href="/login" className="flex items-center justify-center gap-1.5 bg-zinc-900 text-white font-black rounded-xl px-3 py-2.5 text-[13px] mb-1">
+              <User size={14} /> {tNav("login")}
+            </Link>
+          )}
           <button
             onClick={() => { setShowContactUs(true); setMobileMenuOpen(false); }}
             className="flex items-center justify-center gap-1.5 border border-zinc-300 text-zinc-700 hover:border-red-300 hover:text-red-600 font-black tracking-wide rounded-xl transition-all px-3 py-2.5 text-[13px] mb-2"

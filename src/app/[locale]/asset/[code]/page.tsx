@@ -20,9 +20,12 @@ import {
 } from "lucide-react";
 import { findKmRegressions } from "@/lib/kmConsistency";
 import { supabase } from "@/lib/supabase";
+import { demoNoteKey } from "@/lib/demoNotes";
+import { setFunnelSource, trackFunnel } from "@/lib/funnel";
 import { formatDateDMY } from "@/lib/date";
 import { getUnitLabel, getUnitShort, formatUnitValue } from "@/lib/units";
 import { fetchMechanicPublicProfiles } from "@/lib/mechanicPublicProfile";
+import DemoFeedback from "@/components/DemoFeedback";
 import NewAssetModal from "@/components/NewAssetModal";
 import ReportIssueModalIntl from "@/components/ReportIssueModalIntl";
 
@@ -109,6 +112,7 @@ export default function AssetPublicPage() {
   const isDemo   = code === DEMO_ASSET_CODE;
 
   const t = useTranslations("AssetPage");
+  const tDemoNotes = useTranslations("DemoNotes");
   const tServiceTypes = useTranslations("ServiceTypes");
   const tAssetTypes = useTranslations("AssetTypes");
   const tMaintlerRoles = useTranslations("MaintlerRoles");
@@ -169,6 +173,9 @@ export default function AssetPublicPage() {
   const [showReportModal, setShowReportModal] = useState(false);
 
   const [showServiceForm, setShowServiceForm] = useState(false);
+  // Demo: el visitante puede cargar un servicio de prueba sin cuenta. Vive
+  // solo en su pantalla; nunca se guarda.
+  const [demoTried, setDemoTried] = useState(false);
   const [svcType, setSvcType]   = useState("Service");
   const [svcKm, setSvcKm]       = useState("");
   const [svcNotes, setSvcNotes] = useState("");
@@ -193,6 +200,8 @@ export default function AssetPublicPage() {
         const { data: m } = await supabase.from("mechanics").select("name").eq("id", session.user.id).single();
         if (m) { setMechanicName(m.name); }
       }
+
+      if (isDemo && !session) { setFunnelSource("demo"); trackFunnel("demo_view"); }
 
       // QR → asset
       const { data: qrRow } = await supabase.from("qr_codes").select("asset_id").eq("code", code).single();
@@ -277,12 +286,27 @@ export default function AssetPublicPage() {
 
   async function handleAddService(e: React.FormEvent) {
     e.preventDefault();
-    if (!isLoggedIn) { router.push(`/login?redirect=/asset/${code}`); return; }
+    if (!isDemo && !isLoggedIn) { router.push(`/login?redirect=/asset/${code}`); return; }
     if (!asset || savingSvc) return;
     setSvcError("");
 
     if (svcKm && minKmHours != null && parseFloat(svcKm) < minKmHours) {
       setSvcError(t("kmTooLowError", { unit: getUnitLabel(asset.asset_type), value: minKmHours.toLocaleString() }));
+      return;
+    }
+
+    if (isDemo) {
+      const id = `demo-${Date.now()}`;
+      setServices((prev) => [{
+        id, service_date: todayStr(), service_type: svcType, km_hours: svcKm ? parseFloat(svcKm) : null,
+        notes: svcNotes.trim() || null, created_at: new Date().toISOString(), mechanics: null,
+      }, ...prev]);
+      setExpandedId(id);
+      setDemoTried(true);
+      setShowServiceForm(false);
+      setSvcType("Service"); setSvcKm(""); setSvcNotes("");
+      trackFunnel("demo_try");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -389,7 +413,7 @@ export default function AssetPublicPage() {
               <LogIn size={14} /> {t("loginToAssignButton")}
             </button>
             <button
-              onClick={() => router.push("/register")}
+              onClick={() => router.push(`/register?from=sticker&redirect=/asset/${code}`)}
               className="flex items-center justify-center gap-2 border border-zinc-200 hover:bg-zinc-50 transition-colors text-zinc-700 font-bold py-3 rounded-xl text-[13px] bg-white"
             >
               <UserPlus size={14} /> {t("createAccountButton")}
@@ -633,7 +657,7 @@ export default function AssetPublicPage() {
                     {isExpanded && (
                       <div className="mt-3 ml-11 bg-zinc-50 rounded-xl px-4 py-3 border border-zinc-100">
                         {svc.notes
-                          ? <><p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wide mb-1">{t("notesLabel")}</p><p className="text-[13px] lg:text-[15px] text-zinc-700 leading-relaxed">{svc.notes}</p></>
+                          ? <><p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wide mb-1">{t("notesLabel")}</p><p className="text-[13px] lg:text-[15px] text-zinc-700 leading-relaxed">{isDemo && demoNoteKey(svc.notes) ? tDemoNotes(demoNoteKey(svc.notes)!) : svc.notes}</p></>
                           : <p className="text-[12px] text-zinc-400 italic">{t("noNotesForService")}</p>
                         }
                       </div>
@@ -644,6 +668,8 @@ export default function AssetPublicPage() {
             </div>
           )}
         </div>
+
+        {isDemo && <DemoFeedback />}
 
         {/* ── CONTACT THE MECHANIC ── */}
         {!isDemo && asset.created_by && asset.created_by !== mechanicId && (
@@ -673,15 +699,26 @@ export default function AssetPublicPage() {
 
         {isDemo ? (
           <div className="max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 pt-3 pb-1 text-center lg:text-left lg:flex lg:items-center lg:justify-between lg:gap-6">
-            <p className="text-[12px] lg:text-[14px] text-zinc-500 mb-2 lg:mb-0">
-              {t("demoBannerText")}
+            <p role="status" className={`text-[13px] lg:text-[14px] mb-2 lg:mb-0 ${demoTried ? "text-zinc-900 font-semibold" : "text-zinc-500"}`}>
+              {demoTried ? t("demoTriedText") : t("demoBannerText")}
             </p>
+            <div className="flex gap-2 lg:shrink-0">
+            {!demoTried && (
+              <button
+                onClick={() => setShowServiceForm(true)}
+                className="flex-1 lg:flex-none lg:px-6 py-3.5 rounded-2xl font-bold text-[14px] lg:text-[15px] border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-500 transition-colors"
+              >
+                {t("demoTryButton")}
+              </button>
+            )}
             <a
-              href="/register"
-              className="w-full lg:w-auto lg:shrink-0 lg:px-10 flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-[14px] lg:text-[15px] bg-red-600 hover:bg-red-500 text-white shadow-sm transition-all active:scale-[0.97]"
+              href="/register?from=demo"
+              onClick={() => trackFunnel("demo_cta")}
+              className="flex-1 lg:flex-none lg:px-10 flex items-center justify-center gap-2 px-2 py-3.5 rounded-2xl font-bold text-[14px] lg:text-[15px] bg-red-600 hover:bg-red-500 text-white shadow-sm transition-all active:scale-[0.97]"
             >
               {t("demoCreateOwnButton")}
             </a>
+            </div>
           </div>
         ) : isLoggedIn ? (
           <div className="max-w-lg mx-auto px-4 pt-3 pb-1 space-y-2">
@@ -751,7 +788,7 @@ export default function AssetPublicPage() {
             <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-100">
               <div>
                 <h3 className="text-[16px] font-black text-zinc-900">{t("logServiceTitle")}</h3>
-                <p className="text-[12px] text-zinc-400">{assetName}</p>
+                <p className="text-[12px] text-zinc-500">{isDemo ? t("demoTryNote") : assetName}</p>
               </div>
               <button onClick={() => setShowServiceForm(false)}
                 className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center hover:bg-zinc-200 transition-colors">

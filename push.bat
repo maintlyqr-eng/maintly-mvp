@@ -16,7 +16,8 @@ set "hasmig="
 for /f "delims=" %%L in ('git status --porcelain supabase/migrations 2^>nul') do set "hasmig=1"
 if defined hasmig (
   echo Hay migraciones nuevas: aplicando en Supabase...
-  call npx supabase db push
+  rem 30/12/2026: la CLI v3 apunta por defecto a una base local; --remote usa la online.
+  call npx --yes supabase@3 db push --remote
   if errorlevel 1 (
     echo.
     echo ERROR aplicando migraciones. No se subio nada. Revisa el mensaje de arriba.

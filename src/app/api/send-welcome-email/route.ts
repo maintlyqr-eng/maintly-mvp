@@ -19,7 +19,8 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export async function POST(req: NextRequest) {
   const payload = await req.json().catch(() => ({}));
-  const { email } = payload ?? {};
+  const { email, locale } = payload ?? {};
+  const copy = COPY[locale as keyof typeof COPY] ?? COPY.en;
 
   if (!email || typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Missing or invalid email." }, { status: 400 });
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
 
   // Migración 049 (21/10/2026): este endpoint era público sin ninguna
   // protección. Ahora solo manda si el email corresponde a una cuenta de
-  // mechanics creada hace menos de 15 minutos que todavía no recibió el
+  // mechanics creada hace menos de 1 hora que todavía no recibió el
   // mail, y lo marca al mandarlo (una sola vez por cuenta). El nombre sale
   // de la base, no del body. Se responde 200 genérico en los casos
   // rechazados para no revelar qué emails tienen cuenta.
@@ -42,7 +43,12 @@ export async function POST(req: NextRequest) {
   if (!mech) return NextResponse.json({ ok: true, skipped: true });
   if (mech.welcome_email_sent_at) return NextResponse.json({ ok: true, skipped: true });
   const ageMs = Date.now() - new Date(mech.created_at as string).getTime();
-  if (!(ageMs >= 0 && ageMs < 15 * 60 * 1000)) return NextResponse.json({ ok: true, skipped: true });
+  // 1 hora (antes 15 min): el usuario puede tardar en buscar el código.
+  if (!(ageMs >= 0 && ageMs < 60 * 60 * 1000)) return NextResponse.json({ ok: true, skipped: true });
+  // La fila de mechanics existe desde el alta, antes de confirmar el email:
+  // nunca escribirle a una dirección que nadie confirmó.
+  const { data: authUser } = await admin.auth.admin.getUserById(mech.id as string);
+  if (!authUser?.user?.email_confirmed_at) return NextResponse.json({ ok: true, skipped: true });
 
   // Marcar ANTES de mandar: si dos pedidos llegan a la vez (registro +
   // listener de auth), solo uno pasa este update condicional.
@@ -64,7 +70,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, skipped: true });
   }
 
-  const firstName = typeof name === "string" && name.trim() ? name.trim().split(" ")[0] : "there";
+  const firstName = typeof name === "string" && name.trim() ? name.trim().split(" ")[0] : "";
   const from = process.env.RESEND_FROM_EMAIL || "MaintlyQR <onboarding@resend.dev>";
 
   try {
@@ -74,9 +80,9 @@ export async function POST(req: NextRequest) {
     const { error } = await resend.emails.send({
       from,
       to,
-      subject: "Welcome to MaintlyQR",
-      html: renderWelcomeEmailHtml(firstName),
-      text: renderWelcomeEmailText(firstName),
+      subject: copy.subject,
+      html: renderWelcomeEmailHtml(copy, firstName),
+      text: renderWelcomeEmailText(copy, firstName),
     });
 
     if (error) {
@@ -91,21 +97,62 @@ export async function POST(req: NextRequest) {
   }
 }
 
-function renderWelcomeEmailText(firstName: string): string {
-  return `Welcome to MaintlyQR, ${firstName}!
+// Mail de bienvenida en el idioma del registro (30/12/2026; antes, solo inglés).
+type Copy = { subject: string; hello: string; intro: string; first: string; tip1: string; tip2: string; button: string; help: string };
+const COPY: Record<"en" | "es" | "pt", Copy> = {
+  en: {
+    subject: "Welcome to MaintlyQR",
+    hello: "Welcome",
+    intro: "Every machine you add gets its own QR code. Anyone who scans it sees its full maintenance history, with no app and no account.",
+    first: "Two things to try first:",
+    tip1: "Add your first machine from Assets.",
+    tip2: "Print blank stickers from QR Codes and assign them later.",
+    button: "Go to your dashboard",
+    help: "What should MaintlyQR do for you that it does not do yet? Reply to this email and tell us. We build with what our users ask for.",
+  },
+  es: {
+    subject: "Te damos la bienvenida a MaintlyQR",
+    hello: "Hola",
+    intro: "Cada equipo que agregás tiene su propio código QR. Cualquiera que lo escanee ve su historial de mantenimiento completo, sin app y sin cuenta.",
+    first: "Dos cosas para empezar:",
+    tip1: "Agregá tu primer equipo desde Activos.",
+    tip2: "Imprimí stickers en blanco desde Códigos QR y asignalos más adelante.",
+    button: "Ir a tu panel",
+    help: "¿Qué te gustaría que haga MaintlyQR y todavía no hace? Respondé este mail y contanos. Lo mejoramos con lo que piden quienes lo usan.",
+  },
+  pt: {
+    subject: "Boas-vindas à MaintlyQR",
+    hello: "Olá",
+    intro: "Cada equipamento que você adiciona tem seu próprio código QR. Quem o escaneia vê o histórico completo de manutenção, sem app e sem conta.",
+    first: "Duas coisas para começar:",
+    tip1: "Adicione seu primeiro equipamento em Ativos.",
+    tip2: "Imprima adesivos em branco em Códigos QR e atribua depois.",
+    button: "Ir para o seu painel",
+    help: "O que você gostaria que a MaintlyQR fizesse e ainda não faz? Responda este email e conte. Melhoramos com o que os usuários pedem.",
+  },
+};
 
-MaintlyQR is a worldwide, QR-based service history system: every asset you register gets its own QR code, and anyone who scans it can instantly see its full maintenance history -- no app or account needed on their end.
-
-A couple of things to try first:
-- Add your first asset from the Assets tab.
-- Head to QR Codes to print a batch of blank stickers you can assign later.
-
-Questions? Just reply to this email or use the Messages tab in your dashboard -- our team is right there.
-
--- The MaintlyQR Team`;
+function greeting(c: Copy, firstName: string): string {
+  return firstName ? `${c.hello}, ${firstName}!` : `${c.hello}!`;
 }
 
-function renderWelcomeEmailHtml(firstName: string): string {
+function renderWelcomeEmailText(c: Copy, firstName: string): string {
+  return `${greeting(c, firstName)}
+
+${c.intro}
+
+${c.first}
+- ${c.tip1}
+- ${c.tip2}
+
+${c.button}: https://www.maintlyqr.com/dashboard
+
+${c.help}
+
+MaintlyQR`;
+}
+
+function renderWelcomeEmailHtml(c: Copy, firstName: string): string {
   return `<!DOCTYPE html>
 <html>
   <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
@@ -120,22 +167,22 @@ function renderWelcomeEmailHtml(firstName: string): string {
             </tr>
             <tr>
               <td style="padding:32px;">
-                <h1 style="margin:0 0 16px;font-size:22px;font-weight:900;color:#18181b;">Welcome, ${escapeHtml(firstName)}!</h1>
+                <h1 style="margin:0 0 16px;font-size:22px;font-weight:900;color:#18181b;">${escapeHtml(greeting(c, firstName))}</h1>
                 <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#3f3f46;">
-                  MaintlyQR is a worldwide, QR-based service history system: every asset you register gets its own QR code, and anyone who scans it can instantly see its full maintenance history &mdash; no app or account needed on their end.
+                  ${c.intro}
                 </p>
                 <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#3f3f46;font-weight:700;">
-                  A couple of things to try first:
+                  ${c.first}
                 </p>
                 <ul style="margin:0 0 24px;padding-left:20px;font-size:14px;line-height:1.7;color:#3f3f46;">
-                  <li>Add your first asset from the <strong>Assets</strong> tab.</li>
-                  <li>Head to <strong>QR Codes</strong> to print a batch of blank stickers you can assign later.</li>
+                  <li>${c.tip1}</li>
+                  <li>${c.tip2}</li>
                 </ul>
-                <a href="https://maintlyqr.com/dashboard" style="display:inline-block;background-color:#dc2626;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:0.03em;text-transform:uppercase;padding:12px 24px;border-radius:10px;">
-                  Go to your dashboard
+                <a href="https://www.maintlyqr.com/dashboard" style="display:inline-block;background-color:#dc2626;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:0.03em;text-transform:uppercase;padding:12px 24px;border-radius:10px;">
+                  ${c.button}
                 </a>
                 <p style="margin:28px 0 0;font-size:13px;line-height:1.6;color:#71717a;">
-                  Questions? Just reply to this email, or use the Messages tab in your dashboard &mdash; our team is right there.
+                  ${c.help}
                 </p>
               </td>
             </tr>

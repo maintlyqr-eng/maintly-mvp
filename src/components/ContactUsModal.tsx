@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { X, MessageCircle, Send, CheckCircle2, AlertCircle } from "lucide-react";
-import { supabase } from "@/lib/supabase";
 
 // "Hablemos" — botón de contacto genérico en el Home (Incremento 26, Facu:
 // "cuando entro al home no veo como a simple vista la posibilidad de
@@ -18,10 +17,8 @@ import { supabase } from "@/lib/supabase";
 // en vez de crear una tabla nueva -- esa tabla ya existía justo para esto
 // ("consulta general", sin asset/mechanic asociado) y el admin ya tiene una
 // sección de Reports que filtra por tipo, así que estos mensajes ya
-// aparecen ahí sin tocar nada del panel. Mismo patrón de inserción anónima
-// que ReportIssueModalIntl: la RLS de content_reports permite INSERT a
-// cualquiera pero ningún SELECT con la anon key, así que insertar
-// directamente desde acá (sin pasar por una ruta /api) es seguro.
+// aparecen ahí sin tocar nada del panel. El insert lo hace
+// /api/feedback, que además avisa por mail al equipo.
 //
 // A diferencia de ReportIssueModal, acá el contacto NO es opcional -- todo
 // el sentido de este formulario es que el equipo de soporte pueda
@@ -61,15 +58,15 @@ export default function ContactUsModal({ open, onClose }: { open: boolean; onClo
 
     setSending(true);
     setError("");
-    const { error: insertError } = await supabase.from("content_reports").insert({
-      report_type: "general_inquiry",
-      reporter_name: name.trim() || null,
-      reporter_contact: contact.trim(),
-      message: message.trim(),
-    });
+    // Pasa por el servidor (30/12/2026): además de guardarlo, avisa por mail.
+    const ok = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: "home", name, contact, message }),
+    }).then((r) => r.ok).catch(() => false);
     setSending(false);
 
-    if (insertError) {
+    if (!ok) {
       setError(t("errorSaving"));
       return;
     }

@@ -46,6 +46,8 @@ export const config = {
     "/(es|pt)/register",
     "/register/profession",
     "/(es|pt)/register/profession",
+    "/reset-password",
+    "/(es|pt)/reset-password",
     "/product",
     "/(es|pt)/product",
     "/how-it-works",

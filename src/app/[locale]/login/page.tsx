@@ -7,6 +7,8 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, AlertCircle, Globe, Wrench, QrCode } from "lucide-react";
+import { safeInternalPath } from "@/lib/safeRedirect";
+import { isNewAccount, setPendingEmail, setSignupRedirect, WELCOME_PATH } from "@/lib/signupFlow";
 import { supabase } from "@/lib/supabase";
 
 // 28 jul 2026 — primera pantalla rediseñada con el nuevo sistema visual
@@ -139,11 +141,7 @@ import { supabase } from "@/lib/supabase";
 // backslashes, que algunos navegadores normalizan como "//" también).
 // Cualquier otra cosa cae al default seguro de siempre, "/dashboard".
 function sanitizeRedirect(value: string | null): string {
-  if (!value) return "/dashboard";
-  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return "/dashboard";
-  }
-  return value;
+  return safeInternalPath(value) ?? "/dashboard";
 }
 
 // 28 jul 2026 (17va vuelta) — ítem de la franja de features de abajo a la
@@ -188,14 +186,10 @@ function LoginForm() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (!session) return;
 
-      // "profession" (migración 036) también se chequea acá, no solo en
-      // Register: un Maintler que se registra por primera vez con Google
-      // (en vez de email/contraseña) nunca pasa por handleRegister() ni por
-      // el router.push("/register/profession") que hay ahí — este listener
-      // es el único lugar donde ese usuario "aterriza" después del login,
-      // así que es acá donde hay que mandarlo a completar su perfil si
-      // todavía no lo hizo.
-      const { data: m } = await supabase.from("mechanics").select("suspended, deleted_at, profession, terms_accepted_at").eq("id", session.user.id).maybeSingle();
+      // 30/12/2026: la profesión y el certificado ya no se piden al entrar
+      // (quedaron en Configuración). Quien entra por primera vez con Google
+      // desde acá va directo a cargar su primer equipo.
+      const { data: m } = await supabase.from("mechanics").select("suspended, deleted_at, terms_accepted_at, created_at, last_active_at").eq("id", session.user.id).maybeSingle();
       // Migración 048: si se registró con email+contraseña y Supabase pidió
       // confirmar el mail, no había sesión en el momento del alta y la
       // aceptación de Términos quedó solo en los metadatos de auth. Se
@@ -219,12 +213,8 @@ function LoginForm() {
         setError(t("suspendedError"));
         return;
       }
-      if (!m?.profession) {
-        router.push("/register/profession");
-        return;
-      }
-
-      router.push(redirectTo);
+      const firstVisit = isNewAccount(m?.created_at) && !m?.last_active_at;
+      router.push(firstVisit && redirectTo === "/dashboard" ? WELCOME_PATH : redirectTo);
     });
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -239,6 +229,16 @@ function LoginForm() {
 
     setLoading(false);
 
+    // Cuenta creada pero sin confirmar el email: se manda un código nuevo y
+    // se la lleva al paso del código en vez de decirle "contraseña incorrecta".
+    if (error?.code === "email_not_confirmed") {
+      const pending = email.trim();
+      setPendingEmail(pending);
+      if (redirectTo !== "/dashboard") setSignupRedirect(redirectTo);
+      await supabase.auth.resend({ type: "signup", email: pending });
+      router.push("/register");
+      return;
+    }
     if (error) {
       setError(t("incorrectCredentialsError"));
       return;
@@ -371,7 +371,7 @@ function LoginForm() {
               <input type="checkbox" className="rounded border-zinc-400 bg-white text-red-600 focus:ring-red-500" />
               {t("rememberMe")}
             </label>
-            <a href="#" className="text-[12px] md:text-[13px] text-red-600 hover:text-red-700 font-semibold">{t("forgotPassword")}</a>
+            <Link href="/reset-password" className="text-[12px] md:text-[13px] text-red-600 hover:text-red-700 font-semibold">{t("forgotPassword")}</Link>
           </div>
 
           {/* Error */}

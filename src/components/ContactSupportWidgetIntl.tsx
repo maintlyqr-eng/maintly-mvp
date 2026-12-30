@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { LifeBuoy, X, Send, Trash2 } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { supabase } from "@/lib/supabase";
+import { authedFetch } from "@/lib/apiAuth";
 import { formatDateDMY } from "@/lib/date";
 
 // Localized twin of src/components/ContactSupportWidget.tsx — same
@@ -100,6 +101,8 @@ export default function ContactSupportWidgetIntl({ mechanicId, variant = "sideba
       }
       setThread((prev) => [...prev, data[0] as SupportMsgRow]);
       setBody("");
+      // Aviso por mail al equipo; el mensaje ya quedó guardado.
+      authedFetch("/api/notify-support", { method: "POST" }).catch(() => {});
     } finally {
       setSaving(false);
       sendBusyRef.current = false;

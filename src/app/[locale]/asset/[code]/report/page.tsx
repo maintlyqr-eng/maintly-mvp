@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { demoNoteKey } from "@/lib/demoNotes";
 import { Droplets, Wrench, Hammer, Search, Filter, Disc3, Disc, Settings, MapPin, Clock } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { formatDateDMY } from "@/lib/date";
@@ -94,6 +95,7 @@ export default function AssetReportPage() {
   const code = params?.code as string;
 
   const t = useTranslations("ReportPage");
+  const tDemoNotes = useTranslations("DemoNotes");
   const tServiceTypes = useTranslations("ServiceTypes");
   const tAssetTypes = useTranslations("AssetTypes");
   const tMaintlerRoles = useTranslations("MaintlerRoles");
@@ -165,6 +167,13 @@ export default function AssetReportPage() {
 
   const assetName = asset.nickname || [asset.brand, asset.model].filter(Boolean).join(" ") || t("defaultAssetName");
   const reportId = generateReportId(code);
+  // Porcentaje real de servicios cargados por un Maintler verificado (antes
+  // decía siempre "100%"). El sello dice "Verificado" solo si son todos.
+  const verifiedCount = services.filter((s) => {
+    const mech = Array.isArray(s.mechanics) ? s.mechanics[0] : s.mechanics;
+    return !!mech?.verified;
+  }).length;
+  const allVerified = services.length > 0 && verifiedCount === services.length;
   const maxKmHrs = services.reduce((max, s) => Math.max(max, s.km_hours ?? 0), 0);
 
   return (
@@ -350,7 +359,7 @@ export default function AssetReportPage() {
                         )}
                       </td>
                       <td style={{ padding: "9px 8px", color: "#555", fontSize: 9.5, maxWidth: 160, lineHeight: 1.5 }}>
-                        {s.notes || <span style={{ color: "#ccc", fontStyle: "italic" }}>{t("noNotes")}</span>}
+                        {(demoNoteKey(s.notes) && code === "demogen001" ? tDemoNotes(demoNoteKey(s.notes)!) : s.notes) || <span style={{ color: "#ccc", fontStyle: "italic" }}>{t("noNotes")}</span>}
                       </td>
                       <td style={{ padding: "9px 8px" }}>
                         <div style={{ fontWeight: 700, color: "#222", fontSize: 10 }}>{mechName}</div>
@@ -383,7 +392,7 @@ export default function AssetReportPage() {
                 {[
                   { value: String(services.length), label: t("totalServicesLabel") },
                   ...(maxKmHrs > 0 ? [{ value: maxKmHrs.toLocaleString(), label: t("lastReadingLabel") }] : []),
-                  { value: "100%", label: t("verifiedRecordsLabel") },
+                  ...(verifiedCount > 0 ? [{ value: `${Math.floor((verifiedCount / services.length) * 100)}%`, label: t("verifiedRecordsLabel") }] : []),
                 ].map(({ value, label }) => (
                   <div key={label} style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 26, fontWeight: 900, color: "#111", lineHeight: 1 }}>{value}</div>
@@ -405,7 +414,7 @@ export default function AssetReportPage() {
                   <span style={{ color: "#111" }}>MAIN</span><span style={{ color: "#dc2626" }}>TLY</span>
                 </div>
                 <div style={{ width: 40, height: 1, background: "#dc2626", margin: "3px 0" }} />
-                <div style={{ fontSize: 7, color: "#dc2626", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>{t("sealVerified")}</div>
+                <div style={{ fontSize: 7, color: "#dc2626", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>{allVerified ? t("sealVerified") : t("sealRecorded")}</div>
               </div>
             </div>
           </div>
