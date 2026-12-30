@@ -221,12 +221,6 @@ export default function HomePage() {
     }
   }
 
-  // Nav links below all point at pages that haven't been migrated under
-  // src/app/[locale]/ yet (see MAINTLYQR_FEATURE_BACKLOG.md for rollout
-  // order) — they stay plain, un-prefixed <a href> on purpose. Once a given
-  // target page gets its own [locale] version, swap that one entry to
-  // next-intl's <Link> (from "@/i18n/navigation") so it keeps the visitor's
-  // current language.
   const navLinks = [
     { label: tNav("product"), href: "/product" },
     { label: tNav("howItWorks"), href: "/how-it-works" },
@@ -369,9 +363,9 @@ export default function HomePage() {
 
         <div className="hidden md:flex items-center gap-4 lg:gap-7 xl:gap-10">
           {navLinks.map(({ label, href }, i) => (
-            <a key={href} href={href} className={`${i > 3 ? "hidden lg:inline " : ""}text-zinc-700 hover:text-zinc-900 font-medium transition-colors whitespace-nowrap`} style={{fontSize:'clamp(11px,0.85vw,13px)'}}>
+            <Link key={href} href={href} className={`${i > 3 ? "hidden lg:inline " : ""}text-zinc-700 hover:text-zinc-900 font-medium transition-colors whitespace-nowrap`} style={{fontSize:'clamp(11px,0.85vw,13px)'}}>
               {label}
-            </a>
+            </Link>
           ))}
         </div>
 
@@ -479,9 +473,9 @@ export default function HomePage() {
             <MessageCircle size={14} /> {tNav("contactUs")}
           </button>
           {navLinks.map(({ label, href }) => (
-            <a key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="text-zinc-700 hover:text-zinc-900 font-medium py-2 border-b border-zinc-100 last:border-0">
+            <Link key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="text-zinc-700 hover:text-zinc-900 font-medium py-2 border-b border-zinc-100 last:border-0">
               {label}
-            </a>
+            </Link>
           ))}
           <div className="py-2">
             <LanguageSwitcher />

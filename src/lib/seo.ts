@@ -62,7 +62,10 @@ export function languageUrls(path: string): Record<string, string> {
 const OG_IMAGE = { url: "/images/og-image.jpg", width: 1200, height: 675 };
 
 export function pageMetadata(path: string, locale: string): Metadata {
-  const { title, description } = SEO_PAGES[path][locale as AppLocale] ?? SEO_PAGES[path].en;
+  return buildMetadata(path, locale, SEO_PAGES[path][locale as AppLocale] ?? SEO_PAGES[path].en);
+}
+
+export function buildMetadata(path: string, locale: string, { title, description }: Text): Metadata {
   const url = localeUrl(path, locale);
   return {
     title,

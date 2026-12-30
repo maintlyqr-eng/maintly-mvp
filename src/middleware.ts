@@ -50,6 +50,8 @@ export const config = {
     "/(es|pt)/how-it-works",
     "/industries",
     "/(es|pt)/industries",
+    "/industries/:slug",
+    "/(es|pt)/industries/:slug",
     "/pricing",
     "/(es|pt)/pricing",
     "/resources",

@@ -54,13 +54,13 @@ export default function MarketingLayout({ children, eyebrow, title, subtitle }: 
           </Link>
           <div className="hidden md:flex items-center gap-7">
             {NAV_ITEMS.map((item) => (
-              <a
+              <Link
                 key={item.key}
                 href={item.href}
                 className="text-zinc-600 hover:text-red-600 font-medium text-[13px] transition-colors"
               >
                 {tNav(item.key)}
-              </a>
+              </Link>
             ))}
           </div>
           <div className="hidden md:block">
@@ -83,14 +83,14 @@ export default function MarketingLayout({ children, eyebrow, title, subtitle }: 
         {menuOpen && (
           <div className="md:hidden bg-white border-t border-zinc-200 shadow-lg flex flex-col px-5 py-4 gap-1">
             {NAV_ITEMS.map((item) => (
-              <a
+              <Link
                 key={item.key}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
                 className="text-zinc-700 hover:text-zinc-900 font-medium py-2 border-b border-zinc-100 last:border-0"
               >
                 {tNav(item.key)}
-              </a>
+              </Link>
             ))}
             <Link
               href="/login"
