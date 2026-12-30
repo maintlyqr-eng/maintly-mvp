@@ -24,7 +24,7 @@ import { demoNoteKey } from "@/lib/demoNotes";
 import { setFunnelSource, trackFunnel, watchDemo } from "@/lib/funnel";
 import { formatDateDMY } from "@/lib/date";
 import { getUnitLabel, getUnitShort, formatUnitValue } from "@/lib/units";
-import { fetchMechanicPublicProfiles } from "@/lib/mechanicPublicProfile";
+import { fetchAssetByCode } from "@/lib/lookups";
 import DemoFeedback from "@/components/DemoFeedback";
 import NewAssetModal from "@/components/NewAssetModal";
 import ReportIssueModalIntl from "@/components/ReportIssueModalIntl";
@@ -197,9 +197,9 @@ export default function AssetPublicPage() {
     async function init() {
       // Sesión (local) y QR a la vez: cada ida y vuelta a la base se nota
       // para quien escanea desde el otro lado del mundo.
-      const [{ data: { session } }, { data: qrRow }] = await Promise.all([
+      const [{ data: { session } }, found] = await Promise.all([
         supabase.auth.getSession(),
-        supabase.from("qr_codes").select("asset_id").eq("code", code).maybeSingle(),
+        fetchAssetByCode(supabase, code),
       ]);
       if (session) {
         setIsLoggedIn(true);
@@ -208,8 +208,8 @@ export default function AssetPublicPage() {
       }
       if (isDemo && !session && !stopped) { setFunnelSource("demo"); trackFunnel("demo_view"); stopWatch = watchDemo(); }
 
-      if (!qrRow) { setNotFound(true); setLoading(false); return; }
-      if (!qrRow.asset_id) {
+      if (!found) { setNotFound(true); setLoading(false); return; }
+      if (!found.asset_id) {
         // Valid code, part of the MaintlyQR World, just not assigned yet.
         setIsBlank(true);
         getGeo().then((geo) => supabase.from("qr_scans").insert({ code, asset_id: null, country: geo.country, region: geo.region, city: geo.city })).then(({ error }) => {
@@ -219,20 +219,17 @@ export default function AssetPublicPage() {
         return;
       }
 
-      const [{ data: assetData }] = await Promise.all([
-        supabase
-          .from("assets")
-          .select("id, asset_type, brand, model, nickname, vin_serial, year, plate, fuel_type, location, created_by")
-          .eq("id", qrRow.asset_id).is("deleted_at", null).maybeSingle(),
-        loadServices(qrRow.asset_id),
-      ]);
-      if (!assetData) { setNotFound(true); setLoading(false); return; }
+      if (!found.asset) { setNotFound(true); setLoading(false); return; }
 
-      setAsset(assetData as AssetData);
+      setAsset(found.asset as AssetData);
+      setServices(found.services as ServiceRecord[]);
+      // 21/12/2026 (Facu): el servicio más reciente arranca abierto, para que
+      // el detalle se vea sin tener que tocar nada.
+      setExpandedId((prev) => prev ?? found.services[0]?.id ?? null);
 
       // Log the scan for the admin Dashboard (fire-and-forget, never blocks the page).
       // Migración 060: país/ciudad del escaneo (por IP, best-effort).
-      getGeo().then((geo) => supabase.from("qr_scans").insert({ code, asset_id: qrRow.asset_id, country: geo.country, region: geo.region, city: geo.city })).then(({ error }) => {
+      getGeo().then((geo) => supabase.from("qr_scans").insert({ code, asset_id: found.asset_id, country: geo.country, region: geo.region, city: geo.city })).then(({ error }) => {
         if (error) console.error("qr_scans insert failed", error);
       });
 
@@ -240,7 +237,7 @@ export default function AssetPublicPage() {
       if (session) {
         const { count } = await supabase.from("mechanic_assets")
           .select("*", { count: "exact", head: true })
-          .eq("mechanic_id", session.user.id).eq("asset_id", qrRow.asset_id);
+          .eq("mechanic_id", session.user.id).eq("asset_id", found.asset_id);
         if ((count ?? 0) > 0) { setInWorkshop(true); setWorkshopDone(true); }
       }
 
@@ -252,30 +249,11 @@ export default function AssetPublicPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
-  async function loadServices(assetId: string) {
-    const { data } = await supabase
-      .from("service_records")
-      .select("id, service_date, service_type, km_hours, notes, created_at, mechanic_id")
-      .eq("asset_id", assetId)
-      .is("deleted_at", null)
-      .order("service_date", { ascending: false });
-    const rows = (data as (ServiceRecord & { mechanic_id: string | null })[]) ?? [];
-
-    // `mechanics` itself is locked to "read your own row only" — the name/
-    // verified/profession shown here for OTHER mechanics comes from the
-    // public-safe `mechanic_public_profile` view instead (see lib/mechanicPublicProfile.ts).
-    // Los servicios se muestran ya; el nombre de quien los cargó se completa
-    // apenas llega.
-    setServices(rows.map((r) => ({ ...r, mechanics: null })));
-    if (rows.some((r) => r.mechanic_id)) {
-      fetchMechanicPublicProfiles(supabase, rows.map((r) => r.mechanic_id)).then((profiles) => {
-        const byId = new Map(rows.map((r) => [r.id, r.mechanic_id]));
-        setServices((prev) => prev.map((s) => { const m = byId.get(s.id); return m ? { ...s, mechanics: profiles.get(m) ?? null } : s; }));
-      }).catch(() => {});
-    }
-    // 21/12/2026 (Facu): el servicio más reciente arranca abierto, para que
-    // el detalle se vea sin tener que tocar nada.
-    setExpandedId((prev) => prev ?? rows[0]?.id ?? null);
+  async function loadServices() {
+    const found = await fetchAssetByCode(supabase, code);
+    if (!found) return;
+    setServices(found.services as ServiceRecord[]);
+    setExpandedId((prev) => prev ?? found.services[0]?.id ?? null);
   }
 
   async function handleAddToWorkshop() {
@@ -343,7 +321,7 @@ export default function AssetPublicPage() {
     }
 
     // Refresh services
-    await loadServices(asset.id);
+    await loadServices();
     setShowServiceForm(false);
     setSvcType("Service"); setSvcKm(""); setSvcNotes("");
   }

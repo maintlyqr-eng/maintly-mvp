@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { X, GitMerge, CheckCircle2, AlertTriangle, ArrowLeftRight, Wrench, QrCode } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { fetchAssetsBrief } from "@/lib/lookups";
 import { assetTypeImg } from "@/lib/assetTypes";
 
 // Fusión de historiales (21/10/2026). Planteo de Facu: el mismo auto puede
@@ -80,22 +81,18 @@ export default function MergeAssetsModal({
 
     (async () => {
       const ids = [mineId, otherId];
-      const [assetsRes, svcRes, qrRes] = await Promise.all([
-        supabase.from("assets").select("id, brand, model, year, created_at, vin_serial").in("id", ids),
-        supabase.from("service_records").select("asset_id").in("asset_id", ids).is("deleted_at", null),
-        supabase.from("qr_codes").select("asset_id").in("asset_id", ids),
-      ]);
+      const briefs = await fetchAssetsBrief(supabase, ids);
       const next: Record<string, SideDetails> = {};
       for (const id of ids) {
-        const a = (assetsRes.data ?? []).find((r) => r.id === id);
+        const a = briefs.find((r) => r.id === id);
         next[id] = {
-          brand: (a?.brand as string | null) ?? null,
-          model: (a?.model as string | null) ?? null,
-          year: (a?.year as number | null) ?? null,
-          createdAt: (a?.created_at as string | null) ?? null,
-          vinSerial: (a?.vin_serial as string | null) ?? null,
-          services: (svcRes.data ?? []).filter((r) => r.asset_id === id).length,
-          qrCodes: (qrRes.data ?? []).filter((r) => r.asset_id === id).length,
+          brand: a?.brand ?? null,
+          model: a?.model ?? null,
+          year: a?.year ?? null,
+          createdAt: a?.created_at ?? null,
+          vinSerial: a?.vin_serial ?? null,
+          services: a?.services ?? 0,
+          qrCodes: a?.qr_codes ?? 0,
         };
       }
       setDetails(next);

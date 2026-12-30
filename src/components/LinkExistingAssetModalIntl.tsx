@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { X, QrCode, ScanLine, AlertCircle, CheckCircle2, Camera } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { fetchAssetByCode, fetchAssetsBrief } from "@/lib/lookups";
 import { assetTypeImg } from "@/lib/assetTypes";
 import QRScannerModal from "@/components/QRScannerModal";
 
@@ -69,31 +70,21 @@ export default function LinkExistingAssetModalIntl({
     setSearchLoading(true);
 
     // 1. Look up by QR code (e.g. "MTLY-AB12-CD34")
-    const { data: qrData } = await supabase
-      .from("qr_codes")
-      .select("asset_id, code")
-      .ilike("code", code)
-      .maybeSingle();
+    const found = await fetchAssetByCode(supabase, code);
 
-    if (qrData?.asset_id) {
-      const { data: asset, error: assetErr } = await supabase
-        .from("assets")
-        .select("id, brand, model, nickname, asset_type, vin_serial")
-        .eq("id", qrData.asset_id)
-        .is("deleted_at", null)
-        .single();
-
+    if (found?.asset_id) {
       if (requestId !== searchRequestIdRef.current) return;
       setSearchLoading(false);
 
-      if (assetErr || !asset) {
+      const asset = found.asset;
+      if (!asset) {
         setSearchError(t("errorNotLinked"));
         return;
       }
 
       setFoundAsset({
         name: asset.nickname || [asset.brand, asset.model].filter(Boolean).join(" ") || t("unknownAsset"),
-        id: qrData.code,
+        id: found.code,
         assetId: asset.id,
         type: asset.asset_type,
       });
@@ -101,12 +92,8 @@ export default function LinkExistingAssetModalIntl({
     }
 
     // 2. Fallback: the code might be the asset's own UUID
-    const { data: directAsset } = await supabase
-      .from("assets")
-      .select("id, brand, model, nickname, asset_type, vin_serial")
-      .eq("id", code)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const isUuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(code);
+    const directAsset = isUuid ? (await fetchAssetsBrief(supabase, [code]))[0] : undefined;
 
     if (requestId !== searchRequestIdRef.current) return;
     setSearchLoading(false);

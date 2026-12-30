@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bell, Mail, MessageCircle } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { supabase } from "@/lib/supabase";
+import { fetchMaintlerCards } from "@/lib/lookups";
 
 // Localized twin of src/components/NotificationBell.tsx — same reasoning as
 // the other Dashboard*Intl components. router.push() targets
@@ -100,13 +101,9 @@ export default function NotificationBellIntl({
     const teamMsgs = teamRows ?? [];
     if (teamMsgs.length > 0) {
       const senderIds = Array.from(new Set(teamMsgs.map((m) => m.sender_id)));
-      const { data: senders } = await supabase
-        .from("mechanics")
-        .select("id, name, workshop_name, email")
-        .in("id", senderIds)
-        .is("deleted_at", null);
+      const senders = (await fetchMaintlerCards(supabase, senderIds)).filter((s) => s.active);
       const nameById: Record<string, string> = {};
-      (senders ?? []).forEach((s) => { nameById[s.id] = s.workshop_name || s.name || s.email; });
+      senders.forEach((s) => { nameById[s.id] = s.workshop_name || s.name; });
 
       teamNotifs = teamMsgs.map((m) => ({
         key: `team-${m.id}`,

@@ -8,7 +8,7 @@ import { Droplets, Wrench, Hammer, Search, Filter, Disc3, Disc, Settings } from 
 import { supabase } from "@/lib/supabase";
 import { formatDateDMY } from "@/lib/date";
 import { getUnitShort, formatUnitValue } from "@/lib/units";
-import { fetchMechanicPublicProfiles } from "@/lib/mechanicPublicProfile";
+import { fetchAssetByCode } from "@/lib/lookups";
 
 type AssetData = {
   id: string;
@@ -127,35 +127,17 @@ export default function AssetReportPage() {
     if (!code) { setNotFound(true); setLoading(false); return; }
 
     async function load() {
-      const { data: qrRow } = await supabase
-        .from("qr_codes").select("asset_id").eq("code", code).single();
-      if (!qrRow?.asset_id) { setNotFound(true); setLoading(false); return; }
+      const found = await fetchAssetByCode(supabase, code);
+      if (!found?.asset) { setNotFound(true); setLoading(false); return; }
 
-      const { data: assetData } = await supabase
-        .from("assets")
-        .select("id, asset_type, brand, model, nickname, vin_serial, year, plate, fuel_type, location, photo_url")
-        .eq("id", qrRow.asset_id).is("deleted_at", null).single();
-      if (!assetData) { setNotFound(true); setLoading(false); return; }
-
-      setAsset(assetData as AssetData);
+      setAsset(found.asset as AssetData);
+      setServices(found.services as ServiceRecord[]);
       // QR generado acá mismo (antes lo dibujaba un servicio externo).
       import("qr-code-styling").then(async ({ default: QRCodeStyling }) => {
         const blob = await new QRCodeStyling({ width: 220, height: 220, type: "svg", data: `${window.location.origin}/asset/${code}` }).getRawData("svg");
         if (blob) setQrUrl(URL.createObjectURL(blob as Blob));
       }).catch(() => {});
 
-      const { data: svcRows } = await supabase
-        .from("service_records")
-        .select("id, service_date, service_type, km_hours, notes, mechanic_id")
-        .eq("asset_id", qrRow.asset_id)
-        .is("deleted_at", null)
-        .order("service_date", { ascending: false });
-
-      const rows = (svcRows as (ServiceRecord & { mechanic_id: string | null })[]) ?? [];
-      // See lib/mechanicPublicProfile.ts — `mechanics` is owner-only now, so
-      // other mechanics' name/verified/profession come from the public view.
-      const profiles = await fetchMechanicPublicProfiles(supabase, rows.map((r) => r.mechanic_id));
-      setServices(rows.map((r) => ({ ...r, mechanics: r.mechanic_id ? profiles.get(r.mechanic_id) ?? null : null })));
       setLoading(false);
     }
 

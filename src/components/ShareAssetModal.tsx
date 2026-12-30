@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { X, Share2, CheckCircle2, Search, AlertCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { fetchMaintlerCards } from "@/lib/lookups";
 import { getInitials } from "@/lib/initials";
 
 // Edited in place (not an "*Intl" duplicate) — its ONLY consumer is
@@ -94,14 +95,8 @@ export default function ShareAssetModal({
       return;
     }
 
-    const { data: mechanicsData } = await supabase
-      .from("mechanics")
-      .select("id, name, workshop_name, photo_url, profession")
-      .in("id", ids)
-      .is("deleted_at", null)
-      .order("name", { ascending: true });
-
-    setContacts((mechanicsData as SavedContactInfo[]) ?? []);
+    const cards = await fetchMaintlerCards(supabase, ids);
+    setContacts(cards.filter((c) => c.active).sort((a, b) => a.name.localeCompare(b.name)));
     setLoadingContacts(false);
   }
 

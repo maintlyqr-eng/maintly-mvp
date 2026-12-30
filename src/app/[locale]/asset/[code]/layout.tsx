@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { getTranslations } from "next-intl/server";
+import { fetchAssetByCode } from "@/lib/lookups";
 import { DEMO_PATH, languageUrls, localeUrl } from "@/lib/seo";
 
 // Incremento 28 (Facu): "capaz mejor poner un cartelito q diga algo mas
@@ -20,11 +21,8 @@ import { DEMO_PATH, languageUrls, localeUrl } from "@/lib/seo";
 // Next.js permite que un layout defina metadata para todo lo que renderiza
 // adentro, sin que la página en sí tenga que dejar de ser "use client".
 //
-// La consulta acá replica exactamente la misma lógica de qr_codes -> asset
-// que ya usa la página (mismas columnas, mismo filtro deleted_at) para que
-// el título/imagen coincidan con lo que la persona realmente va a ver.
-// Usa la anon key (no getSupabaseAdmin) porque "assets: lectura pública
-// total" ya permite este mismo read sin sesión -- ver supabase/schema.sql.
+// Usa la misma lectura por código que la página (lib/lookups.ts), con la
+// clave pública, para que título e imagen coincidan con lo que se va a ver.
 
 type Props = { params: Promise<{ locale: string; code: string }> };
 
@@ -70,17 +68,9 @@ async function cardMetadata({
   try {
     const supabase = createClient(supabaseUrl, anonKey, { auth: { persistSession: false } });
 
-    const { data: qrRow } = await supabase.from("qr_codes").select("asset_id").eq("code", code).single();
-    if (!qrRow?.asset_id) return fallback; // código inexistente, o QR válido pero todavía sin asignar
-
-    const { data } = await supabase
-      .from("assets")
-      .select("asset_type, brand, model, nickname, photo_url")
-      .eq("id", qrRow.asset_id)
-      .is("deleted_at", null)
-      .single();
-    const asset = data as AssetMetaRow | null;
-    if (!asset) return fallback;
+    const found = await fetchAssetByCode(supabase, code);
+    const asset = found?.asset as AssetMetaRow | null | undefined;
+    if (!asset) return fallback; // código inexistente, sin asignar o equipo borrado
 
     // Mismo namespace/patrón dinámico que ya usa asset/[code]/page.tsx
     // (`tAssetTypes(asset.asset_type)`) para traducir el enum de la DB.

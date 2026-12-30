@@ -12,6 +12,7 @@
 // - La app escucha "mly:sync" para volver a leer la base local.
 
 import { supabase } from "@/lib/supabase";
+import { fetchMaintlerCards } from "@/lib/lookups";
 import { uploadAssetPhoto } from "@/lib/uploadAssetPhoto";
 import { TABLES, type Row, replaceAll, getAll, putOne, deleteOne, metaGet, metaSet, clearStores } from "./db";
 import { isOnline, looksLikeNetworkError } from "./cache";
@@ -72,7 +73,7 @@ async function doPull(uid: string): Promise<boolean> {
   try {
     const [me, ma, svc, cus, tasks] = await Promise.all([
       supabase.from("mechanics").select("id, name, photo_url, maintler_code, email, profession").eq("id", uid).maybeSingle(),
-      supabase.from("mechanic_assets").select("id, mechanic_id, asset_id, shared_by, added_at, assets(*), sharer:mechanics!mechanic_assets_shared_by_fkey(id, name)").eq("mechanic_id", uid),
+      supabase.from("mechanic_assets").select("id, mechanic_id, asset_id, shared_by, added_at, assets(*)").eq("mechanic_id", uid),
       supabase.from("service_records").select("*").eq("mechanic_id", uid).is("deleted_at", null).order("service_date", { ascending: false }).limit(5000),
       supabase.from("customers").select("*").eq("mechanic_id", uid),
       supabase.from("calendar_tasks").select("*").eq("mechanic_id", uid),
@@ -82,15 +83,15 @@ async function doPull(uid: string): Promise<boolean> {
     const firstErr = results.find((r) => r.error)?.error;
     if (firstErr) { set({ syncing: false, error: firstErr.message }); return false; }
 
-    const maRows = (ma.data ?? []) as unknown as Array<Row & { asset_id: string; assets: Row | Row[] | null; sharer: Row | Row[] | null }>;
-    const assets: Row[] = []; const sharers: Row[] = [];
+    const maRows = (ma.data ?? []) as unknown as Array<Row & { asset_id: string; assets: Row | Row[] | null; shared_by: string | null }>;
+    const assets: Row[] = [];
     const links: Row[] = maRows.map((r) => {
       const a = Array.isArray(r.assets) ? r.assets[0] : r.assets;
       if (a) assets.push(a);
-      const s = Array.isArray(r.sharer) ? r.sharer[0] : r.sharer;
-      if (s) sharers.push(s);
       return { id: r.id, mechanic_id: r.mechanic_id, asset_id: r.asset_id, shared_by: r.shared_by ?? null, added_at: r.added_at };
     });
+    // Quién compartió cada activo (solo nombre).
+    const sharers = (await fetchMaintlerCards(supabase, maRows.map((r) => r.shared_by))).map((c) => ({ id: c.id, name: c.name }) as Row);
     const assetIds = assets.map((a) => a.id);
     // Códigos QR de esos activos y servicios de activos ajenos que
     // aparecen en el taller (historial completo por activo).

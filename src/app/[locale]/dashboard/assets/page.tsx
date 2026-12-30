@@ -38,7 +38,7 @@ import LinkExistingAssetModalIntl from "@/components/LinkExistingAssetModalIntl"
 import ShareAssetModal from "@/components/ShareAssetModal";
 import AddAssetChooserIntl from "@/components/AddAssetChooserIntl";
 import { fuelTypeOptions, assetTypeImg } from "@/lib/assetTypes";
-import { fetchMechanicPublicProfiles } from "@/lib/mechanicPublicProfile";
+import { fetchMaintlerCards } from "@/lib/lookups";
 import DashboardSidebarIntl from "@/components/DashboardSidebarIntl";
 import DashboardHeaderIntl from "@/components/DashboardHeaderIntl";
 
@@ -438,9 +438,9 @@ export default function AssetsPage() {
     if (currentHistoryAssetIdRef.current !== a.id) return;
     const rows = (data as unknown as (ServiceRecord & { mechanic_id: string | null })[]) ?? [];
     // An asset can have services logged by OTHER mechanics too (shared/multi-shop
-    // assets) — `mechanics` is owner-only now, so their name comes from the
-    // public-safe view instead. See lib/mechanicPublicProfile.ts.
-    const profiles = isOnline() ? await fetchMechanicPublicProfiles(supabase, rows.map((r) => r.mechanic_id)) : new Map();
+    // assets) — su nombre se pide aparte, ver lib/lookups.ts.
+    const cards = isOnline() ? await fetchMaintlerCards(supabase, rows.map((r) => r.mechanic_id)) : [];
+    const profiles = new Map(cards.map((c) => [c.id, c]));
     if (currentHistoryAssetIdRef.current !== a.id) return;
     setHistoryRecords(rows.map((r) => ({ ...r, mechanics: r.mechanic_id ? profiles.get(r.mechanic_id) ?? null : null })));
     setHistoryLoading(false);

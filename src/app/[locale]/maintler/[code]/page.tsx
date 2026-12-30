@@ -122,14 +122,10 @@ function MaintlerPublicPageContent() {
         setViewerId(session.user.id);
       }
 
-      const { data: row } = await supabase
-        .from("mechanic_public_profile")
-        .select("id, name, workshop_name, photo_url, verified, profession, created_at, maintler_code, phone, contact_email, instagram_url, facebook_url, website_url, location")
-        .eq("maintler_code", code)
-        .single();
+      const { data: row } = await supabase.rpc("maintler_by_code", { p_code: code }).maybeSingle<PublicProfile>();
 
       if (!row) { setNotFound(true); setLoading(false); return; }
-      setProfile(row as PublicProfile);
+      setProfile(row);
 
       const [statsRes, specialtiesRes] = await Promise.all([
         supabase.rpc("get_maintler_stats", { target_mechanic_id: row.id }),

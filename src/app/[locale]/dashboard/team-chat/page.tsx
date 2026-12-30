@@ -10,6 +10,7 @@ import {
   Star, Ban, Flag, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { fetchMaintlerCards } from "@/lib/lookups";
 import HoverAvatar from "@/components/HoverAvatar";
 import { useUnreadMessagesCount } from "@/lib/useUnreadMessages";
 import { formatDateDMY } from "@/lib/date";
@@ -46,7 +47,6 @@ const DATE_LOCALE: Record<string, string> = { en: "en-US", es: "es-AR", pt: "pt-
 type MechanicInfo = {
   id: string;
   name: string;
-  email: string;
   workshop_name: string | null;
   photo_url: string | null;
 };
@@ -81,13 +81,18 @@ type SavedContact = {
   createdAt: string;
 };
 
-function initialsOf(name: string | null | undefined, fallback: string) {
+function initialsOf(name: string | null | undefined, fallback = "") {
   const n = (name && name.trim()) || fallback;
   return n.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "ME";
 }
 
+// Debajo del taller va el nombre de la persona. El mail ajeno no se muestra.
+function secondLine(m: MechanicInfo): string {
+  return m.workshop_name && m.name !== m.workshop_name ? m.name : "";
+}
+
 function displayName(m: MechanicInfo) {
-  return m.workshop_name || m.name || m.email;
+  return m.workshop_name || m.name;
 }
 
 function TeamChatPageInner() {
@@ -270,13 +275,8 @@ function TeamChatPageInner() {
       return;
     }
 
-    const { data: mechanicsData } = await supabase
-      .from("mechanics")
-      .select("id, name, email, workshop_name, photo_url")
-      .in("id", ids)
-      .is("deleted_at", null);
-
-    const infoById = new Map((mechanicsData as MechanicInfo[] ?? []).map((mm) => [mm.id, mm]));
+    const cards = (await fetchMaintlerCards(supabase, ids)).filter((c) => c.active);
+    const infoById = new Map<string, MechanicInfo>(cards.map((c) => [c.id, c]));
 
     const list = ids
       .map((id) => {
@@ -323,13 +323,8 @@ function TeamChatPageInner() {
       return;
     }
 
-    const { data: mechanicsData } = await supabase
-      .from("mechanics")
-      .select("id, name, email, workshop_name, photo_url")
-      .in("id", ids)
-      .is("deleted_at", null);
-
-    const infoById = new Map((mechanicsData as MechanicInfo[] ?? []).map((mm) => [mm.id, mm]));
+    const cards = (await fetchMaintlerCards(supabase, ids)).filter((c) => c.active);
+    const infoById = new Map<string, MechanicInfo>(cards.map((c) => [c.id, c]));
 
     const list = rows
       .map((r) => {
@@ -517,14 +512,9 @@ function TeamChatPageInner() {
 
     let active = true;
     (async () => {
-      const { data: info } = await supabase
-        .from("mechanics")
-        .select("id, name, email, workshop_name, photo_url")
-        .eq("id", withId)
-        .is("deleted_at", null)
-        .single();
+      const info = (await fetchMaintlerCards(supabase, [withId])).find((c) => c.active);
       if (active && info) {
-        openConversation(info as MechanicInfo);
+        openConversation(info);
         router.replace("/dashboard/team-chat", { scroll: false });
       }
     })();
@@ -563,18 +553,14 @@ function TeamChatPageInner() {
             if (idx === -1) {
               // First message ever from this person — fetch their info
               // async and splice them into the list once it resolves.
-              supabase
-                .from("mechanics")
-                .select("id, name, email, workshop_name, photo_url")
-                .eq("id", m.sender_id)
-                .is("deleted_at", null)
-                .single()
-                .then(({ data: info }) => {
+              fetchMaintlerCards(supabase, [m.sender_id])
+                .then((cards) => {
+                  const info = cards.find((c) => c.active);
                   if (!info) return;
                   setConversations((p2) => {
                     if (p2.some((c) => c.counterparty.id === m.sender_id)) return p2;
                     return [{
-                      counterparty: info as MechanicInfo,
+                      counterparty: info,
                       lastBody: m.body,
                       lastAt: m.created_at,
                       lastFromMe: false,
@@ -714,13 +700,7 @@ function TeamChatPageInner() {
     let active = true;
     setSearching(true);
     const tm = setTimeout(async () => {
-      const { data, error: searchErr } = await supabase
-        .from("mechanics")
-        .select("id, name, email, workshop_name, photo_url")
-        .neq("id", mechanicId)
-        .is("deleted_at", null)
-        .or(`name.ilike.*${term}*,email.ilike.*${term}*,workshop_name.ilike.*${term}*`)
-        .limit(8);
+      const { data, error: searchErr } = await supabase.rpc("search_maintlers", { p_term: term });
 
       if (active) {
         if (searchErr) {
@@ -996,7 +976,7 @@ function TeamChatPageInner() {
                         <HoverAvatar src={c.counterparty.photo_url} size={36} />
                       ) : (
                         <div className="w-9 h-9 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 font-bold text-[11px] shrink-0">
-                          {initialsOf(c.counterparty.name, c.counterparty.email)}
+                          {initialsOf(c.counterparty.name)}
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
@@ -1035,12 +1015,12 @@ function TeamChatPageInner() {
                       <HoverAvatar src={c.contact.photo_url} size={34} />
                     ) : (
                       <div className="w-[34px] h-[34px] rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 font-bold text-[11px] shrink-0">
-                        {initialsOf(c.contact.name, c.contact.email)}
+                        {initialsOf(c.contact.name)}
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="text-[12.5px] font-bold text-zinc-800 truncate">{displayName(c.contact)}</p>
-                      <p className="text-[10.5px] text-zinc-400 truncate">{c.contact.email}</p>
+                      <p className="text-[10.5px] text-zinc-400 truncate">{secondLine(c.contact)}</p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <button
@@ -1085,12 +1065,12 @@ function TeamChatPageInner() {
                       <HoverAvatar src={selectedInfo.photo_url} size={34} />
                     ) : (
                       <div className="w-[34px] h-[34px] rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 font-bold text-[11px] shrink-0">
-                        {initialsOf(selectedInfo.name, selectedInfo.email)}
+                        {initialsOf(selectedInfo.name)}
                       </div>
                     )}
                     <div className="min-w-0">
                       <p className="text-[13.5px] font-black text-zinc-900 leading-tight truncate">{displayName(selectedInfo)}</p>
-                      <p className="text-[11px] text-zinc-400 leading-tight truncate">{selectedInfo.email}</p>
+                      <p className="text-[11px] text-zinc-400 leading-tight truncate">{secondLine(selectedInfo)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
@@ -1318,14 +1298,14 @@ function TeamChatPageInner() {
                           <HoverAvatar src={m.photo_url} size={34} />
                         ) : (
                           <div className="w-[34px] h-[34px] rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 font-bold text-[11px] shrink-0">
-                            {initialsOf(m.name, m.email)}
+                            {initialsOf(m.name)}
                           </div>
                         )}
                         <div className="min-w-0">
                           <p className="text-[13px] font-bold text-zinc-800 truncate flex items-center gap-1.5">
                             <UserCircle2 size={13} className="text-zinc-300 shrink-0" /> {displayName(m)}
                           </p>
-                          <p className="text-[11px] text-zinc-400 truncate">{m.email}</p>
+                          <p className="text-[11px] text-zinc-400 truncate">{secondLine(m)}</p>
                         </div>
                       </button>
                       <button
