@@ -150,6 +150,7 @@ export default function RegisterPage() {
   async function startGoogle() {
     setError("");
     markGoogleTerms();
+    trackFunnel("google_used");
     setGoogleLoading(true);
     // Sin query string: Supabase compara la dirección contra una lista de
     // permitidas. El origen y el destino ya están en sessionStorage.
@@ -318,7 +319,7 @@ export default function RegisterPage() {
                     constancia se guarda igual que con email (migración 048). */}
                 <GoogleSignInButton
                   label={t("continueWithGoogle")}
-                  onStart={() => { setError(""); setLoading(true); markGoogleTerms(); }}
+                  onStart={() => { setError(""); setLoading(true); markGoogleTerms(); trackFunnel("google_used"); }}
                   onError={() => { setLoading(false); setError(t("googleSignInError")); }}
                   fallback={
                     <button

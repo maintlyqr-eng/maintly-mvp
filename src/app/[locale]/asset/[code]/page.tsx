@@ -21,7 +21,7 @@ import {
 import { findKmRegressions } from "@/lib/kmConsistency";
 import { supabase } from "@/lib/supabase";
 import { demoNoteKey } from "@/lib/demoNotes";
-import { setFunnelSource, trackFunnel } from "@/lib/funnel";
+import { setFunnelSource, trackFunnel, watchDemo } from "@/lib/funnel";
 import { formatDateDMY } from "@/lib/date";
 import { getUnitLabel, getUnitShort, formatUnitValue } from "@/lib/units";
 import { fetchMechanicPublicProfiles } from "@/lib/mechanicPublicProfile";
@@ -191,6 +191,9 @@ export default function AssetPublicPage() {
   useEffect(() => {
     if (!code) { setNotFound(true); setLoading(false); return; }
 
+    let stopped = false;
+    let stopWatch = () => {};
+
     async function init() {
       // Sesión (local) y QR a la vez: cada ida y vuelta a la base se nota
       // para quien escanea desde el otro lado del mundo.
@@ -203,7 +206,7 @@ export default function AssetPublicPage() {
         setMechanicId(session.user.id);
         supabase.from("mechanics").select("name").eq("id", session.user.id).maybeSingle().then(({ data: m }) => { if (m) setMechanicName(m.name); });
       }
-      if (isDemo && !session) { setFunnelSource("demo"); trackFunnel("demo_view"); }
+      if (isDemo && !session && !stopped) { setFunnelSource("demo"); trackFunnel("demo_view"); stopWatch = watchDemo(); }
 
       if (!qrRow) { setNotFound(true); setLoading(false); return; }
       if (!qrRow.asset_id) {
@@ -245,6 +248,7 @@ export default function AssetPublicPage() {
     }
 
     init();
+    return () => { stopped = true; stopWatch(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 

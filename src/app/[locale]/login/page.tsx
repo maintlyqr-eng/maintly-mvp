@@ -4,13 +4,14 @@ import Image from "next/image";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, AlertCircle, Globe, Wrench, QrCode } from "lucide-react";
 import { safeInternalPath } from "@/lib/safeRedirect";
 import { isNewAccount, setPendingEmail, setSignupRedirect, WELCOME_PATH } from "@/lib/signupFlow";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { supabase } from "@/lib/supabase";
+import { trackFunnel } from "@/lib/funnel";
 
 // 28 jul 2026 — primera pantalla rediseñada con el nuevo sistema visual
 // "industrial" (ver el comment de globals.css).
@@ -175,6 +176,7 @@ function LoginForm() {
   const redirectTo = sanitizeRedirect(searchParams.get("redirect"));
 
   const t = useTranslations("LoginPage");
+  const locale = useLocale();
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -217,6 +219,19 @@ function LoginForm() {
         return;
       }
       const firstVisit = isNewAccount(m?.created_at) && !m?.last_active_at;
+      // Cuenta creada desde acá con Google: cuenta y mail de bienvenida igual
+      // que en el registro (el servidor no lo manda dos veces).
+      if (firstVisit) {
+        trackFunnel("account_ready");
+        if (session.user.email) {
+          fetch("/api/send-welcome-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: session.user.email, locale }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+      }
       router.push(firstVisit && redirectTo === "/dashboard" ? WELCOME_PATH : redirectTo);
     });
     return () => subscription.unsubscribe();

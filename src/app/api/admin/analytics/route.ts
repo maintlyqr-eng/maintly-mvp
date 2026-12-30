@@ -251,23 +251,36 @@ export async function GET(req: NextRequest) {
 
   // Migración 062: recorrido demo → registro → cuenta. Si la tabla todavía no
   // existe, funnel queda en null y el panel no muestra el bloque.
+  // El panel manda "to" como el día siguiente al elegido, por eso va "lt".
+  const funnelTo = url.searchParams.get("to") ? to.slice(0, 10) : new Date(now.getTime() + 86400000).toISOString().slice(0, 10);
   const [funnelRes, newMechRes] = await Promise.all([
-    admin.from("funnel_daily").select("event, source, count").gte("day", from.slice(0, 10)).lte("day", to.slice(0, 10)).limit(20000),
+    admin.from("funnel_daily").select("event, source, country, count").gte("day", from.slice(0, 10)).lt("day", funnelTo).limit(20000),
     admin.from("mechanics").select("id").is("deleted_at", null).gte("created_at", from).lte("created_at", to).limit(500),
   ]);
-  let funnel: { events: Record<string, number>; fromDemo: Record<string, number>; withAsset: number } | null = null;
+  let funnel: { events: Record<string, number>; fromDemo: Record<string, number>; withAsset: number; demoCountries: { country: string; views: number; stayed: number }[] } | null = null;
   if (!funnelRes.error) {
     const events: Record<string, number> = {};
     const fromDemo: Record<string, number> = {};
-    for (const r of (funnelRes.data ?? []) as { event: string; source: string; count: number }[]) {
+    const byCountry = new Map<string, { views: number; stayed: number }>();
+    for (const r of (funnelRes.data ?? []) as { event: string; source: string; country: string; count: number }[]) {
       events[r.event] = (events[r.event] ?? 0) + r.count;
       if (r.source === "demo") fromDemo[r.event] = (fromDemo[r.event] ?? 0) + r.count;
+      if (r.event === "demo_view" || r.event === "demo_10s") {
+        const c = byCountry.get(r.country) ?? { views: 0, stayed: 0 };
+        if (r.event === "demo_view") c.views += r.count; else c.stayed += r.count;
+        byCountry.set(r.country, c);
+      }
     }
     const newIds = (newMechRes.data ?? []).map((m) => m.id as string);
     const { data: links } = newIds.length > 0
       ? await admin.from("mechanic_assets").select("mechanic_id").in("mechanic_id", newIds)
       : { data: [] as { mechanic_id: string }[] };
-    funnel = { events, fromDemo, withAsset: new Set((links ?? []).map((l) => l.mechanic_id)).size };
+    funnel = {
+      events,
+      fromDemo,
+      withAsset: new Set((links ?? []).map((l) => l.mechanic_id)).size,
+      demoCountries: Array.from(byCountry, ([country, c]) => ({ country, ...c })).sort((a, b) => b.views - a.views).slice(0, 12),
+    };
   }
 
   return NextResponse.json({

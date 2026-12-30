@@ -68,9 +68,11 @@ export default function AnalyticsSection({
       ) : (
         <>
           {analyticsData.funnel && (() => {
-            const { events, fromDemo, withAsset } = analyticsData.funnel;
+            const { events, fromDemo, withAsset, demoCountries = [] } = analyticsData.funnel;
             const steps: [string, number, number | null][] = [
               [t("funnelDemoView"), events.demo_view ?? 0, null],
+              [t("funnelDemo10s"), events.demo_10s ?? 0, null],
+              [t("funnelDemoTouch"), events.demo_touch ?? 0, null],
               [t("funnelDemoTry"), events.demo_try ?? 0, null],
               [t("funnelFeedback"), events.feedback_sent ?? 0, null],
               [t("funnelDemoCta"), events.demo_cta ?? 0, null],
@@ -78,6 +80,7 @@ export default function AnalyticsSection({
               [t("funnelRegisterView"), events.register_view ?? 0, fromDemo.register_view ?? 0],
               [t("funnelRegisterSubmit"), events.register_submit ?? 0, fromDemo.register_submit ?? 0],
               [t("funnelCodeShown"), events.code_shown ?? 0, fromDemo.code_shown ?? 0],
+              [t("funnelGoogle"), events.google_used ?? 0, fromDemo.google_used ?? 0],
               [t("funnelAccountReady"), events.account_ready ?? 0, fromDemo.account_ready ?? 0],
               [t("funnelWithAsset"), withAsset, null],
             ];
@@ -96,6 +99,18 @@ export default function AnalyticsSection({
                     </div>
                   ))}
                 </div>
+                {demoCountries.length > 0 && (
+                  <div className="mt-5 pt-4 border-t border-zinc-100">
+                    <p className="text-[12px] font-bold text-zinc-700 mb-2">{t("funnelCountries")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {demoCountries.map((c) => (
+                        <span key={c.country || "?"} className="text-[12px] text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5">
+                          {countryFlag(c.country)} <strong className="text-zinc-900">{c.country || "?"}</strong> {t("funnelCountryDetail", { views: c.views, stayed: c.stayed })}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })()}
