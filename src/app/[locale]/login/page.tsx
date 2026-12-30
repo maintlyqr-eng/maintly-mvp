@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, AlertCircle, Globe, Wrench, QrCode } from "lucide-react";
 import { safeInternalPath } from "@/lib/safeRedirect";
 import { isNewAccount, setPendingEmail, setSignupRedirect, WELCOME_PATH } from "@/lib/signupFlow";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { supabase } from "@/lib/supabase";
 
 // 28 jul 2026 — primera pantalla rediseñada con el nuevo sistema visual
@@ -205,11 +206,13 @@ function LoginForm() {
       }
       if (m?.deleted_at) {
         await supabase.auth.signOut();
+        setLoading(false);
         setError(t("deletedError"));
         return;
       }
       if (m?.suspended) {
         await supabase.auth.signOut();
+        setLoading(false);
         setError(t("suspendedError"));
         return;
       }
@@ -411,26 +414,32 @@ function LoginForm() {
               Google). Sobre la tarjeta metalizada el borde se oscurece un
               poco más (zinc-400) para que siga leyéndose como un botón
               separado de la superficie, no que se funda con ella. ── */}
-          <motion.button
-            whileHover={{ scale: googleLoading ? 1 : 1.015 }}
-            whileTap={{ scale: googleLoading ? 1 : 0.98 }}
-            type="button"
-            onClick={handleGoogleSignIn}
-            disabled={googleLoading}
-            className="w-full flex items-center justify-center gap-3 border border-zinc-400 bg-white hover:bg-zinc-50 hover:border-zinc-500 hover:shadow-sm disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-150 py-[9px] md:py-[14px] rounded-xl text-[13px] md:text-[14.5px] font-semibold text-zinc-700"
-          >
-            {googleLoading ? (
-              <div className="w-[18px] h-[18px] border-2 border-zinc-300 border-t-zinc-600 rounded-full animate-spin" />
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 18 18">
-                <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.08-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/>
-                <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33C2.44 15.98 5.48 18 9 18z"/>
-                <path fill="#FBBC05" d="M3.97 10.71c-.18-.54-.28-1.71-.28-1.71s.1-1.17.28-1.71V4.96H.96C.35 6.18 0 7.55 0 9s.35 2.82.96 4.04l3.01-2.33z"/>
-                <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/>
-              </svg>
-            )}
-            {googleLoading ? t("connectingToGoogle") : t("continueWithGoogle")}
-          </motion.button>
+          <GoogleSignInButton
+            onStart={() => { setError(""); setLoading(true); }}
+            onError={() => { setLoading(false); setError(t("googleSignInError")); }}
+            fallback={
+              <motion.button
+                whileHover={{ scale: googleLoading ? 1 : 1.015 }}
+                whileTap={{ scale: googleLoading ? 1 : 0.98 }}
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={googleLoading}
+                className="w-full flex items-center justify-center gap-3 border border-zinc-400 bg-white hover:bg-zinc-50 hover:border-zinc-500 hover:shadow-sm disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-150 py-[9px] md:py-[14px] rounded-xl text-[13px] md:text-[14.5px] font-semibold text-zinc-700"
+              >
+                {googleLoading ? (
+                  <div className="w-[18px] h-[18px] border-2 border-zinc-300 border-t-zinc-600 rounded-full animate-spin" />
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 18 18">
+                    <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.08-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/>
+                    <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33C2.44 15.98 5.48 18 9 18z"/>
+                    <path fill="#FBBC05" d="M3.97 10.71c-.18-.54-.28-1.71-.28-1.71s.1-1.17.28-1.71V4.96H.96C.35 6.18 0 7.55 0 9s.35 2.82.96 4.04l3.01-2.33z"/>
+                    <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/>
+                  </svg>
+                )}
+                {googleLoading ? t("connectingToGoogle") : t("continueWithGoogle")}
+              </motion.button>
+            }
+          />
 
           {/* Create account */}
           <p className="text-center text-[13px] md:text-[14px] text-zinc-600 mt-3 md:mt-6">

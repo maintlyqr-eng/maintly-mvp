@@ -7,6 +7,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Mail, Lock, Eye, EyeOff, User, AlertCircle, QrCode, ScanLine, BadgeCheck, ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TERMS_VERSION, TERMS_PENDING_STORAGE_KEY } from "@/lib/legal";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { supabase } from "@/lib/supabase";
 import { AUTH_INPUT_CLASS, AUTH_PRIMARY_CLASS } from "@/lib/authStyles";
 import { authedFetch } from "@/lib/apiAuth";
@@ -37,7 +38,6 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [askGoogleTerms, setAskGoogleTerms] = useState(false);
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -142,9 +142,14 @@ export default function RegisterPage() {
     }
   }
 
+  function markGoogleTerms() {
+    try { window.localStorage.setItem(TERMS_PENDING_STORAGE_KEY, new Date().toISOString()); } catch {}
+  }
+
+  // Método de respaldo (ver GoogleSignInButton).
   async function startGoogle() {
     setError("");
-    try { window.localStorage.setItem(TERMS_PENDING_STORAGE_KEY, new Date().toISOString()); } catch {}
+    markGoogleTerms();
     setGoogleLoading(true);
     // Sin query string: Supabase compara la dirección contra una lista de
     // permitidas. El origen y el destino ya están en sessionStorage.
@@ -156,12 +161,6 @@ export default function RegisterPage() {
       setGoogleLoading(false);
       setError(t("googleSignInError"));
     }
-  }
-
-  function handleGoogleClick() {
-    setError("");
-    if (acceptedTerms) startGoogle();
-    else setAskGoogleTerms(true);
   }
 
   async function handleRegister(e: React.FormEvent) {
@@ -315,27 +314,29 @@ export default function RegisterPage() {
                 <h1 className="text-[24px] sm:text-[26px] font-black leading-tight [text-wrap:balance]">{t("title")}</h1>
                 <p className="text-[14px] text-zinc-400 mt-2 mb-5 leading-relaxed">{t("subtitle")}</p>
 
-                {askGoogleTerms && !googleLoading ? (
-                  <div className="rounded-xl border border-zinc-700 bg-carbon p-4">
-                    <p className="text-[13px] text-zinc-300 leading-relaxed mb-3">{t.rich("googleTermsText", termsLinks)}</p>
-                    <button type="button" onClick={startGoogle} className="w-full bg-white hover:bg-zinc-100 text-zinc-800 font-bold py-3 rounded-lg text-[14px]">{t("googleTermsButton")}</button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleGoogleClick}
-                    disabled={googleLoading}
-                    className="w-full flex items-center justify-center gap-3 bg-white hover:bg-zinc-100 disabled:opacity-60 transition-colors py-[13px] rounded-xl text-[15px] font-semibold text-zinc-800"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 18 18">
-                    <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.08-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/>
-                    <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33C2.44 15.98 5.48 18 9 18z"/>
-                    <path fill="#FBBC05" d="M3.97 10.71c-.18-.54-.28-1.71-.28-1.71s.1-1.17.28-1.71V4.96H.96C.35 6.18 0 7.55 0 9s.35 2.82.96 4.04l3.01-2.33z"/>
-                    <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/>
-                  </svg>
-                    {googleLoading ? t("connectingToGoogle") : t("continueWithGoogle")}
-                  </button>
-                )}
+                {/* Con Google se acepta al continuar: el aviso va pegado al botón y la
+                    constancia se guarda igual que con email (migración 048). */}
+                <GoogleSignInButton
+                  onStart={() => { setError(""); setLoading(true); markGoogleTerms(); }}
+                  onError={() => { setLoading(false); setError(t("googleSignInError")); }}
+                  fallback={
+                    <button
+                      type="button"
+                      onClick={startGoogle}
+                      disabled={googleLoading}
+                      className="w-full flex items-center justify-center gap-3 bg-white hover:bg-zinc-100 disabled:opacity-60 transition-colors py-[13px] rounded-xl text-[15px] font-semibold text-zinc-800"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 18 18">
+                      <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.08-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/>
+                      <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33C2.44 15.98 5.48 18 9 18z"/>
+                      <path fill="#FBBC05" d="M3.97 10.71c-.18-.54-.28-1.71-.28-1.71s.1-1.17.28-1.71V4.96H.96C.35 6.18 0 7.55 0 9s.35 2.82.96 4.04l3.01-2.33z"/>
+                      <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/>
+                    </svg>
+                      {googleLoading ? t("connectingToGoogle") : t("continueWithGoogle")}
+                    </button>
+                  }
+                />
+                <p className="text-[12px] text-zinc-400 leading-snug mt-2.5">{t.rich("googleTermsText", termsLinks)}</p>
 
                 <div className="flex items-center gap-3 my-5">
                   <div className="flex-1 h-px bg-zinc-700" />

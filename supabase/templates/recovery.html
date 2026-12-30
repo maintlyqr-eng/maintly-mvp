@@ -1,4 +1,4 @@
-{{ $l := printf "%.2s" .Data.locale }}<div style="background:#f4f4f5;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+{{ $l := printf "%.2s" .Data.locale }}{{ if eq .RedirectTo "https://www.maintlyqr.com/es/reset-password" }}{{ $l = "es" }}{{ else if eq .RedirectTo "https://www.maintlyqr.com/pt/reset-password" }}{{ $l = "pt" }}{{ else if eq .RedirectTo "https://www.maintlyqr.com/reset-password" }}{{ $l = "en" }}{{ end }}<div style="background:#f4f4f5;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;">
     <div style="background:#dc2626;padding:24px 32px;color:#ffffff;font-size:20px;font-weight:bold;">MaintlyQR</div>
     <div style="padding:32px;color:#3f3f46;font-size:14px;line-height:1.6;">
