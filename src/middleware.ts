@@ -58,12 +58,8 @@ export const config = {
     "/(es|pt)/resources",
     "/about",
     "/(es|pt)/about",
-    // "/api" here matches only the exact marketing page at src/app/api/
-    // (Item "Connect Your Software") — it does NOT touch "/api/admin/..."
-    // or any other route-handler path, since this is an exact-segment
-    // pattern, not a prefix/catch-all.
-    "/api",
-    "/(es|pt)/api",
+    "/business",
+    "/(es|pt)/business",
     "/legal",
     "/(es|pt)/legal",
     "/terms",

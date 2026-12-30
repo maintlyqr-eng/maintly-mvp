@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
   // Páginas retiradas el 30/12/2026: que un enlace viejo no termine en 404.
   async redirects() {
     return [
+      // "API" pasó a ser "Para empresas" (30/12/2026). Solo la página, no las rutas /api/...
+      { source: "/api", destination: "/business", permanent: true },
+      { source: "/:locale(es|pt)/api", destination: "/:locale/business", permanent: true },
       { source: "/:locale(es|pt)?/qr-empty", destination: "/", permanent: false },
       { source: "/:locale(es|pt)?/register/profession", destination: "/dashboard", permanent: false },
     ];

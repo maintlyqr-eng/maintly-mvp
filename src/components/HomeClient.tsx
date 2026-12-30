@@ -227,7 +227,6 @@ export default function HomePage() {
     { label: tNav("industries"), href: "/industries" },
     { label: tNav("pricing"), href: "/pricing" },
     { label: tNav("resources"), href: "/resources" },
-    { label: "API", href: "/api" },
     { label: tNav("about"), href: "/about" },
   ];
 
@@ -332,6 +331,8 @@ export default function HomePage() {
       <span className="tracking-[0.2em] text-zinc-400 font-semibold uppercase" style={{fontSize:'clamp(8px,0.6vw,9px)'}}>{t("footerBrand")}</span>
       <span className="text-red-400" style={{fontSize:'clamp(6px,0.5vw,7px)'}}>•</span>
       <span className="tracking-[0.2em] text-zinc-400 font-semibold uppercase" style={{fontSize:'clamp(8px,0.6vw,9px)'}}>{t("footerTagline")}</span>
+      <span className="text-red-400" style={{fontSize:'clamp(6px,0.5vw,7px)'}}>•</span>
+      <Link href="/business" className="tracking-[0.2em] text-zinc-400 hover:text-red-500 font-semibold uppercase transition-colors" style={{fontSize:'clamp(8px,0.6vw,9px)'}}>{tNav("business")}</Link>
       <span className="text-red-400" style={{fontSize:'clamp(6px,0.5vw,7px)'}}>•</span>
       <Link href="/terms" className="tracking-[0.2em] text-zinc-400 hover:text-red-500 font-semibold uppercase transition-colors" style={{fontSize:'clamp(8px,0.6vw,9px)'}}>{t("footerTerms")}</Link>
       <span className="text-red-400" style={{fontSize:'clamp(6px,0.5vw,7px)'}}>•</span>
@@ -618,6 +619,8 @@ export default function HomePage() {
           {/* Footer — versión mínima, solo lo esencial (marca + legales). */}
           <div className="flex justify-center items-center gap-1.5 flex-wrap">
             <span className="tracking-wide text-zinc-400 font-semibold uppercase text-[7px]">{t("footerBrand")}</span>
+            <span className="text-red-400 text-[7px]">•</span>
+            <Link href="/business" className="tracking-wide text-zinc-400 font-semibold uppercase text-[7px]">{tNav("business")}</Link>
             <span className="text-red-400 text-[7px]">•</span>
             <Link href="/terms" className="tracking-wide text-zinc-400 font-semibold uppercase text-[7px]">{t("footerTerms")}</Link>
             <span className="text-red-400 text-[7px]">•</span>

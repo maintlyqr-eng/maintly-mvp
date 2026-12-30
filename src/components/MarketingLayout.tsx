@@ -7,14 +7,14 @@ import { Menu, X } from "lucide-react";
 
 // This component is only ever used by the 7 marketing pages under
 // src/app/[locale]/ (product, how-it-works, industries, pricing,
-// resources, about, api) — all 7 were migrated together in the same
+// resources, about, business) — all 7 were migrated together in the same
 // rollout pass, so unlike NewAssetModal.tsx (still shared with
 // not-yet-migrated dashboard pages) it's safe to use next-intl directly
 // here instead of keeping a separate localized copy.
 //
 // Nav item labels reuse the existing "Nav" namespace (already defined for
 // the Home page's own navbar — product/howItWorks/industries/pricing/
-// resources/api/about/login all match 1:1). Legal is now migrated too
+// resources/about/login all match 1:1). Legal is now migrated too
 // (last group in the rollout order), so the footer's Terms/Privacy/
 // Cookies links use next-intl's locale-aware <Link>.
 
@@ -31,7 +31,6 @@ const NAV_ITEMS: { key: string; href: string }[] = [
   { key: "industries", href: "/industries" },
   { key: "pricing", href: "/pricing" },
   { key: "resources", href: "/resources" },
-  { key: "api", href: "/api" },
   { key: "about", href: "/about" },
 ];
 
@@ -131,6 +130,7 @@ export default function MarketingLayout({ children, eyebrow, title, subtitle }: 
           </div>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-xs text-zinc-400">
             {/* Legal is now migrated too — locale-aware Link. */}
+            <Link href="/business" className="hover:text-red-600 transition-colors">{tNav("business")}</Link>
             <Link href="/terms" className="hover:text-red-600 transition-colors">{tHome("footerTerms")}</Link>
             <Link href="/privacy" className="hover:text-red-600 transition-colors">{tHome("footerPrivacy")}</Link>
             <Link href="/cookies" className="hover:text-red-600 transition-colors">{tHome("footerCookies")}</Link>
