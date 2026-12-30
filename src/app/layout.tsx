@@ -61,6 +61,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Enlace de "olvidé mi contraseña" que cae en otra página (por ejemplo la
+// portada): se manda a /reset-password antes de dibujar nada, así no aparece
+// una pantalla encima de la otra.
+const RECOVERY_REDIRECT = `(function(){var l=location;if(/type=recovery|error_code=otp_expired/.test(l.hash)&&l.pathname.indexOf("/reset-password")<0)l.replace("/reset-password"+l.hash)})()`;
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -78,7 +83,7 @@ export default async function RootLayout({
       lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><AppTitleBar />{children}<PwaSetup /></body>
+      <body className="min-h-full flex flex-col"><script dangerouslySetInnerHTML={{ __html: RECOVERY_REDIRECT }} /><AppTitleBar />{children}<PwaSetup /></body>
     </html>
   );
 }

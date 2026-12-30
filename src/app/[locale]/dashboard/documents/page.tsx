@@ -151,7 +151,7 @@ export default function DocumentsPage() {
     });
 
     return () => { active = false; listener.subscription.unsubscribe(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [router]);
 
   async function handleLogout() {
@@ -261,7 +261,7 @@ export default function DocumentsPage() {
         .join(" ")
         .toLowerCase();
       return haystack.includes(q);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+       
     });
   }, [documents, search, linkFilter, assets, customers]);
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { demoNoteKey } from "@/lib/demoNotes";
-import { Droplets, Wrench, Hammer, Search, Filter, Disc3, Disc, Settings, MapPin, Clock } from "lucide-react";
+import { Droplets, Wrench, Hammer, Search, Filter, Disc3, Disc, Settings } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { formatDateDMY } from "@/lib/date";
 import { getUnitShort, formatUnitValue } from "@/lib/units";
@@ -114,6 +114,14 @@ export default function AssetReportPage() {
   const [asset, setAsset] = useState<AssetData | null>(null);
   const [services, setServices] = useState<ServiceRecord[]>([]);
   const [qrUrl, setQrUrl] = useState("");
+  // En pantallas angostas la hoja A4 (794 px) se achica para que entre entera.
+  const [zoom, setZoom] = useState(1);
+  useEffect(() => {
+    const fit = () => setZoom(Math.min(1, document.documentElement.clientWidth / 794));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   useEffect(() => {
     if (!code) { setNotFound(true); setLoading(false); return; }
@@ -130,7 +138,11 @@ export default function AssetReportPage() {
       if (!assetData) { setNotFound(true); setLoading(false); return; }
 
       setAsset(assetData as AssetData);
-      setQrUrl(`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(window.location.origin + "/asset/" + code)}`);
+      // QR generado acá mismo (antes lo dibujaba un servicio externo).
+      import("qr-code-styling").then(async ({ default: QRCodeStyling }) => {
+        const blob = await new QRCodeStyling({ width: 220, height: 220, type: "svg", data: `${window.location.origin}/asset/${code}` }).getRawData("svg");
+        if (blob) setQrUrl(URL.createObjectURL(blob as Blob));
+      }).catch(() => {});
 
       const { data: svcRows } = await supabase
         .from("service_records")
@@ -187,7 +199,13 @@ export default function AssetReportPage() {
         @media print {
           body { background: #fff; }
           .no-print { display: none !important; }
+          .rpt { zoom: 1 !important; }
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+        @media screen and (max-width: 820px) {
+          body { padding-top: 64px; }
+          .rpt { min-height: 0 !important; padding-bottom: 0 !important; }
+          .rpt-foot { position: static !important; transform: none !important; margin-top: 24px; }
         }
       `}</style>
 
@@ -204,7 +222,7 @@ export default function AssetReportPage() {
       {/* ══════════════════════════════════════════
           REPORT — A4 container
       ══════════════════════════════════════════ */}
-      <div style={{ width: "210mm", minHeight: "297mm", margin: "0 auto", background: "#fff", fontFamily: "'Inter', Arial, sans-serif", color: "#111", paddingBottom: 176 }}>
+      <div className="rpt" style={{ zoom, width: "210mm", minHeight: "297mm", margin: "0 auto", background: "#fff", fontFamily: "'Inter', Arial, sans-serif", color: "#111", paddingBottom: 176 }}>
 
         {/* ── TOP HEADER BAR ── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 24px 10px", borderBottom: "3px solid #dc2626" }}>
@@ -382,7 +400,7 @@ export default function AssetReportPage() {
         </div>
 
         {/* ══ FIXED PAGE FOOTER — repeats on every printed page ══ */}
-        <div style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "210mm", zIndex: 10 }}>
+        <div className="rpt-foot" style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "210mm", zIndex: 10 }}>
 
           {/* ── REPORT SUMMARY ── */}
           <div style={{ margin: "0 24px 10px", border: "1px solid #e4e4e7", borderRadius: 10, padding: "14px 20px", background: "#fff" }}>

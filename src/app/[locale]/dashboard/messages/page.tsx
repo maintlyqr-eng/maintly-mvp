@@ -4,7 +4,6 @@ import OfflineBanner from "@/components/OfflineBanner";
 import { cachedQuery, isOnline } from "@/lib/offline/cache";
 import DashboardSkeleton from "@/components/DashboardSkeleton";
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 // Login is migrated and every router.push()/replace() call on this page
 // targets it — so this page can safely use next-intl's locale-aware router

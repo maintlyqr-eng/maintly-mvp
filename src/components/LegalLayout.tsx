@@ -32,13 +32,13 @@ export default function LegalLayout({ children, title, subtitle, docNumber, effe
 
       {/* ── NAVBAR ── */}
       <nav className="sticky top-0 z-50 bg-white border-b border-zinc-100 shadow-sm">
-        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/maintly-logo-full.png" alt="MaintlyQR" style={{ height: 52, width: "auto", objectFit: "contain" }} />
+            <img src="/images/maintly-logo-full.png" alt="MaintlyQR" className="h-8 sm:h-[52px] w-auto object-contain" />
           </Link>
-          <div className="flex items-center gap-6 text-xs font-medium text-zinc-500 tracking-wide uppercase">
-            <Link href="/legal" className="hover:text-red-600 transition-colors">{t("legalHub")}</Link>
+          <div className="flex items-center gap-3 sm:gap-6 text-[11px] sm:text-xs font-medium text-zinc-500 sm:tracking-wide sm:uppercase">
+            <Link href="/legal" className="hidden sm:inline hover:text-red-600 transition-colors">{t("legalHub")}</Link>
             <Link href="/terms" className="hover:text-red-600 transition-colors">{t("terms")}</Link>
             <Link href="/privacy" className="hover:text-red-600 transition-colors">{t("privacy")}</Link>
             <Link href="/cookies" className="hover:text-red-600 transition-colors">{t("cookies")}</Link>

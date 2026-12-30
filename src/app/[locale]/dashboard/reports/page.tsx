@@ -2,7 +2,7 @@
 
 import { isOnline } from "@/lib/offline/cache";
 import { localMe, localWorkshop, localServices } from "@/lib/offline/local";
-import { getLocalSession, onSynced } from "@/lib/offline/session";
+import { getLocalSession } from "@/lib/offline/session";
 import DashboardSkeleton from "@/components/DashboardSkeleton";
 import Image from "next/image";
 // Assets isn't migrated yet — keep this one plain next/link.

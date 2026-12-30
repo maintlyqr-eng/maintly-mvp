@@ -153,7 +153,7 @@ function MaintlerPublicPageContent() {
     }
 
     init();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [code]);
 
   // Deep-linked print — Settings' "Print" button (and the small ID card's

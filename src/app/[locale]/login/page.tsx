@@ -365,12 +365,9 @@ function LoginForm() {
             </div>
           </div>
 
-          {/* Remember + forgot */}
-          <div className="flex items-center justify-between mb-2.5 md:mb-5">
-            <label className="flex items-center gap-2 text-[12px] md:text-[13px] text-zinc-600 cursor-pointer">
-              <input type="checkbox" className="rounded border-zinc-400 bg-white text-red-600 focus:ring-red-500" />
-              {t("rememberMe")}
-            </label>
+          {/* Olvidé mi contraseña. La sesión queda siempre guardada, así que no
+              hay "Recordarme" (el tilde que había no hacía nada). */}
+          <div className="flex items-center justify-end mb-2.5 md:mb-5">
             <Link href="/reset-password" className="text-[12px] md:text-[13px] text-red-600 hover:text-red-700 font-semibold">{t("forgotPassword")}</Link>
           </div>
 

@@ -37,7 +37,7 @@ import { findAssetByVin, VinMatch } from "@/lib/vinLookup";
 import LinkExistingAssetModalIntl from "@/components/LinkExistingAssetModalIntl";
 import ShareAssetModal from "@/components/ShareAssetModal";
 import AddAssetChooserIntl from "@/components/AddAssetChooserIntl";
-import { assetTypeOptions, fuelTypeOptions, assetTypeImg } from "@/lib/assetTypes";
+import { fuelTypeOptions, assetTypeImg } from "@/lib/assetTypes";
 import { fetchMechanicPublicProfiles } from "@/lib/mechanicPublicProfile";
 import DashboardSidebarIntl from "@/components/DashboardSidebarIntl";
 import DashboardHeaderIntl from "@/components/DashboardHeaderIntl";

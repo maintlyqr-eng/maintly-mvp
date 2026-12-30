@@ -1,7 +1,6 @@
 "use client";
 
 import DashboardSkeleton from "@/components/DashboardSkeleton";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";

@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
   // load fast without needing to hand-compress each source file — Next
   // resizes + re-encodes to whichever format/size the requesting device
   // actually needs, on demand.
+  // Páginas retiradas el 30/12/2026: que un enlace viejo no termine en 404.
+  async redirects() {
+    return [
+      { source: "/:locale(es|pt)?/qr-empty", destination: "/", permanent: false },
+      { source: "/:locale(es|pt)?/register/profession", destination: "/dashboard", permanent: false },
+    ];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],

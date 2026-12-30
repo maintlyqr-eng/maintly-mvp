@@ -192,19 +192,19 @@ export default function AssetPublicPage() {
     if (!code) { setNotFound(true); setLoading(false); return; }
 
     async function init() {
-      // Auth check (non-blocking)
-      const { data: { session } } = await supabase.auth.getSession();
+      // Sesión (local) y QR a la vez: cada ida y vuelta a la base se nota
+      // para quien escanea desde el otro lado del mundo.
+      const [{ data: { session } }, { data: qrRow }] = await Promise.all([
+        supabase.auth.getSession(),
+        supabase.from("qr_codes").select("asset_id").eq("code", code).maybeSingle(),
+      ]);
       if (session) {
         setIsLoggedIn(true);
         setMechanicId(session.user.id);
-        const { data: m } = await supabase.from("mechanics").select("name").eq("id", session.user.id).single();
-        if (m) { setMechanicName(m.name); }
+        supabase.from("mechanics").select("name").eq("id", session.user.id).maybeSingle().then(({ data: m }) => { if (m) setMechanicName(m.name); });
       }
-
       if (isDemo && !session) { setFunnelSource("demo"); trackFunnel("demo_view"); }
 
-      // QR → asset
-      const { data: qrRow } = await supabase.from("qr_codes").select("asset_id").eq("code", code).single();
       if (!qrRow) { setNotFound(true); setLoading(false); return; }
       if (!qrRow.asset_id) {
         // Valid code, part of the MaintlyQR World, just not assigned yet.
@@ -216,10 +216,13 @@ export default function AssetPublicPage() {
         return;
       }
 
-      const { data: assetData } = await supabase
-        .from("assets")
-        .select("id, asset_type, brand, model, nickname, vin_serial, year, plate, fuel_type, location, created_by")
-        .eq("id", qrRow.asset_id).is("deleted_at", null).single();
+      const [{ data: assetData }] = await Promise.all([
+        supabase
+          .from("assets")
+          .select("id, asset_type, brand, model, nickname, vin_serial, year, plate, fuel_type, location, created_by")
+          .eq("id", qrRow.asset_id).is("deleted_at", null).maybeSingle(),
+        loadServices(qrRow.asset_id),
+      ]);
       if (!assetData) { setNotFound(true); setLoading(false); return; }
 
       setAsset(assetData as AssetData);
@@ -229,9 +232,6 @@ export default function AssetPublicPage() {
       getGeo().then((geo) => supabase.from("qr_scans").insert({ code, asset_id: qrRow.asset_id, country: geo.country, region: geo.region, city: geo.city })).then(({ error }) => {
         if (error) console.error("qr_scans insert failed", error);
       });
-
-      // Load services
-      await loadServices(qrRow.asset_id);
 
       // Check if already in workshop
       if (session) {
@@ -260,8 +260,15 @@ export default function AssetPublicPage() {
     // `mechanics` itself is locked to "read your own row only" — the name/
     // verified/profession shown here for OTHER mechanics comes from the
     // public-safe `mechanic_public_profile` view instead (see lib/mechanicPublicProfile.ts).
-    const profiles = await fetchMechanicPublicProfiles(supabase, rows.map((r) => r.mechanic_id));
-    setServices(rows.map((r) => ({ ...r, mechanics: r.mechanic_id ? profiles.get(r.mechanic_id) ?? null : null })));
+    // Los servicios se muestran ya; el nombre de quien los cargó se completa
+    // apenas llega.
+    setServices(rows.map((r) => ({ ...r, mechanics: null })));
+    if (rows.some((r) => r.mechanic_id)) {
+      fetchMechanicPublicProfiles(supabase, rows.map((r) => r.mechanic_id)).then((profiles) => {
+        const byId = new Map(rows.map((r) => [r.id, r.mechanic_id]));
+        setServices((prev) => prev.map((s) => { const m = byId.get(s.id); return m ? { ...s, mechanics: profiles.get(m) ?? null } : s; }));
+      }).catch(() => {});
+    }
     // 21/12/2026 (Facu): el servicio más reciente arranca abierto, para que
     // el detalle se vea sin tener que tocar nada.
     setExpandedId((prev) => prev ?? rows[0]?.id ?? null);

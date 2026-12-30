@@ -4,7 +4,6 @@ import { cachedQuery, isOnline } from "@/lib/offline/cache";
 import { localServices, localAssets, localCustomers, localAssetHistory, localMe, createServiceRecord, updateAssetFields } from "@/lib/offline/local";
 import { getLocalSession, onSynced } from "@/lib/offline/session";
 import DashboardSkeleton from "@/components/DashboardSkeleton";
-import Image from "next/image";
 // Assets isn't migrated yet — keep this one plain next/link.
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, Suspense } from "react";
@@ -418,7 +417,7 @@ function ServicesPageInner() {
     });
 
     return () => { active = false; stopSync(); listener.subscription.unsubscribe(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [router]);
 
   async function handleLogout() {
@@ -462,7 +461,7 @@ function ServicesPageInner() {
 
   useEffect(() => {
     if (showForm && svcAssetId) fetchMinKmHours(svcAssetId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [showForm, svcAssetId]);
 
   useEffect(() => {

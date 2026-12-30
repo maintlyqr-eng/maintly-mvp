@@ -5,13 +5,12 @@ import Image from "next/image";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import {
-  Users, Box, Wrench, QrCode, BarChart3, Shield,
-  LogOut, RefreshCw, AlertCircle,
-  Layers, Eye, EyeOff, Menu, X, Search,
-  Ban, ShieldCheck, ShieldOff, Trash2, KeyRound, UserCog,
-  UserPlus, UserMinus, Plus, Link2Off, ScanLine, ClipboardList,
-  LifeBuoy, Send, MessageCircle, Flag, History, ChevronDown, ChevronRight,
-  Trash, RotateCcw, TrendingUp, MapPin, Calendar, Pencil, Download, Settings, AlertTriangle, Bug, Undo2, CheckCircle2, GitMerge, MessageSquare, Megaphone,
+  Users, Box, QrCode, BarChart3, Shield, LogOut, AlertCircle,
+  Layers, Eye, EyeOff, Menu, X, Ban, ShieldCheck,
+  ShieldOff, Trash2, KeyRound, UserCog, UserPlus, UserMinus, ScanLine,
+  ClipboardList, LifeBuoy, Send, MessageCircle, Flag, History, ChevronRight,
+  Trash, TrendingUp, MapPin, Settings, Bug, Undo2, GitMerge,
+  MessageSquare, Megaphone,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { formatDateDMY } from "@/lib/date";
@@ -1890,7 +1889,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (!adminAuthed) return;
     if (!canSeeSection(section, adminCapabilities)) setSection(landingSection(adminCapabilities));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [adminAuthed, adminCapabilities, section]);
 
   // Sección "Administradores" (incremento 11) — mismo patrón de lazy-load
@@ -1936,7 +1935,7 @@ export default function AdminPage() {
     if (section === "support" && adminAuthed) {
       loadSupportMessages();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [section, adminAuthed]);
 
   // Same lazy-refetch-on-open pattern as Support, for the Team Chat
@@ -1946,7 +1945,7 @@ export default function AdminPage() {
       loadTeamChatMessages();
       loadMechanicReports();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [section, adminAuthed]);
 
   // Audit log: refetch on open AND whenever a filter or the page changes —
@@ -1982,7 +1981,7 @@ export default function AdminPage() {
     loadChatPeople();
     const timer = setInterval(loadChatPeople, 30 * 1000);
     return () => clearInterval(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [adminAuthed]);
   const unreadChatCount = chatPeople.reduce((n, p) => n + p.unread, 0);
 
@@ -2047,7 +2046,7 @@ export default function AdminPage() {
     loadRecentActivity();
     const interval = setInterval(loadRecentActivity, 30000);
     return () => clearInterval(interval);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [section, adminAuthed]);
 
   // Papelera: refetch every time the tab opens, same lazy pattern as
@@ -2057,7 +2056,7 @@ export default function AdminPage() {
     if (section === "trash" && adminAuthed) {
       loadTrash();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [section, adminAuthed]);
 
   // Solicitudes de Borrado (migración 042, item pedido 21 jul 2026): mismo
@@ -2068,7 +2067,7 @@ export default function AdminPage() {
     if (section === "delete-requests" && adminAuthed) {
       loadDeleteRequests();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [section, adminAuthed]);
 
   async function handleAdminLogin(e: React.FormEvent) {

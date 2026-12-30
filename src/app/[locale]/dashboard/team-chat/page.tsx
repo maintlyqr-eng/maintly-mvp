@@ -466,7 +466,7 @@ function TeamChatPageInner() {
     });
 
     return () => { active = false; listener.subscription.unsubscribe(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [router]);
 
   // Deep link from the notification bell (or anywhere else) —

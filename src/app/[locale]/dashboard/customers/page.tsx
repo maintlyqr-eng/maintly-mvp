@@ -163,7 +163,7 @@ export default function CustomersPage() {
     });
 
     return () => { active = false; stopSync(); listener.subscription.unsubscribe(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [router]);
 
   async function handleLogout() {

@@ -9,10 +9,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  FileText, Box, Users, Calendar as CalendarIcon,
-  Mail, KeyRound, AlertCircle, CheckCircle2, Camera,
-  Image as ImageIcon,
-  Copy, Check, Printer, Phone, Globe, ShieldCheck, CalendarDays,
+  FileText, Box, Users, Mail, KeyRound, AlertCircle, CheckCircle2,
+  Camera, Image as ImageIcon, Copy, Check, Printer, Phone, Globe,
+  ShieldCheck, CalendarDays,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useUnreadMessagesCount } from "@/lib/useUnreadMessages";
@@ -216,7 +215,7 @@ export default function SettingsPage() {
     });
 
     return () => { active = false; listener.subscription.unsubscribe(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [router]);
 
   async function handleLogout() {
